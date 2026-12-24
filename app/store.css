@@ -184,3 +184,20 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 @media (max-width: 560px) {
   .shop-catalog .catalog-controls label:first-child { flex-basis: 100%; max-width: none }
 }
+.checkout-layout { display: grid; align-items: start; gap: clamp(24px, 4vw, 48px); margin-top: 32px }
+.checkout-layout h2 { font-size: clamp(25px, 3vw, 36px) }
+.checkout-layout .lines { margin: 18px 0 }
+.checkout-layout .lines li { grid-template-columns: min(18vw, 82px) 1fr auto }
+.payment-panel { border: 1px solid var(--line); background: var(--sand); padding: clamp(16px, 3vw, 28px) }
+.payment-panel > p { font-size: .9rem }
+.payment-methods { display: grid; gap: 6px; margin: 16px 0 0 }
+.payment-methods label {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line); cursor: pointer;
+}
+.payment-methods label:has(input:checked) { border-color: var(--wine); color: var(--wine); font-weight: 600 }
+.payment-methods input { margin: 0; accent-color: var(--wine) }
+.payment-preview { display: grid; gap: 4px; font-size: .875rem; margin: 14px 0 18px }
+.payment-panel .action { width: 100%; justify-content: space-between }
+.payment-stripe { margin-top: 16px; border-top: 1px solid var(--line); font-size: .875rem }
+@media (min-width: 720px) { .checkout-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) } }

@@ -34,7 +34,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await page.getByRole('group', { name: /Heart Sunglasses/ }).getByText('Remove').press('Enter')
   await link('Checkout').press('Enter')
   await expect(page.locator('main').getByText('Quantity 1')).toBeVisible()
-  await button('Place sample order').press('Space')
+  await page.getByRole('button', { name: /Simulate payment/ }).press('Space')
   await expect(page.getByText('Sample order complete')).toBeVisible()
   await page.reload()
   await expect(page.locator('main').getByText('Your cart is empty')).toBeVisible()
@@ -122,7 +122,7 @@ test('language preference, creator portrait and cart survive navigation', async 
   await page.locator('main').getByText('Checkout').click()
   await openOptions(page)
   await page.getByRole('button', { name: 'Cambiar a español' }).click()
-  await page.getByText('Confirmar pedido de prueba').click()
+  await page.getByRole('button', { name: /Simular pago/ }).click()
   await expect(page.getByText('Pedido de prueba confirmado')).toBeVisible()
 })
 
@@ -213,4 +213,18 @@ test('the hero links to its source and disclosures close on outside press', asyn
   await expect(page.getByRole('combobox', { name: 'Unit' })).toBeVisible()
   await page.getByRole('heading', { name: 'Flamingo Tee' }).click()
   await expect(page.getByRole('combobox', { name: 'Unit' })).toBeHidden()
+})
+
+test('checkout simulates each payment method without collecting real details', async ({ page }) => {
+  for (const method of ['Visa', 'Apple Pay', 'PayPal']) {
+    await page.goto('/products/hearts')
+    await page.getByRole('button', { name: 'Add to cart' }).click()
+    await page.getByRole('dialog', { name: 'Your bag' }).getByRole('link', { name: 'Checkout' }).click()
+    await page.getByRole('radio', { name: method, exact: true }).check()
+    await expect(page.locator('.payment-preview')).toContainText(method)
+    await expect(page.getByRole('textbox')).toHaveCount(0)
+    await page.getByRole('button', { name: /Simulate payment.*€26/ }).click()
+    await expect(page.getByText('Sample order complete')).toBeVisible()
+    await expect(page.getByText('Test method · ' + method)).toBeVisible()
+  }
 })
