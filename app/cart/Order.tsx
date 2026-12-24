@@ -3,11 +3,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
 import { useCart } from '../CartProvider'
 
 export function Order({ checkout = false }) {
-  const { lines, dispatch, ready, es } = useCart()
+  const { lines, dispatch, ready, es, currency } = useCart()
   const [complete, setComplete] = useState(false)
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (!lines.length) return (
@@ -18,7 +19,8 @@ export function Order({ checkout = false }) {
     </div>
   )
   const items = lines.map(line => ({ ...line, item: localize(products.find(p => p.id === line.id)!, es) }))
-  const total = items.reduce((sum, line) => sum + line.quantity * line.item.price, 0)
+  const total = items.reduce((sum, line) => sum + line.quantity * unitPrice(line.item.price, currency), 0)
+  const price = (cents: number) => formatMoney(cents, currency, es)
   return (
     <>
       <h1>{checkout ? (es ? 'Pedido de prueba' : 'Demo checkout') : (es ? 'Tu carrito' : 'Your cart')}</h1>
@@ -31,7 +33,7 @@ export function Order({ checkout = false }) {
               <Image src={item.image} width={120} height={120} alt="" />
               <div>
                 <Link href={'/products/' + id}>{item.name}</Link>
-                <div>{variantLabel(variant, es)} · ${item.price} {es ? 'por unidad' : 'each'}</div>
+                <div>{variantLabel(variant, es)} · {price(unitPrice(item.price, currency))} {es ? 'por unidad' : 'each'}</div>
                 {checkout ? <span>{es ? 'Cantidad' : 'Quantity'} {quantity}</span> : (
                   <div className="controls" role="group" aria-label={item.name + ', ' + variantLabel(variant, es)}>
                     <button disabled={quantity <= 1} aria-label={es ? 'Reducir cantidad' : 'Decrease quantity'} onClick={() => change(-1)}>−</button>
@@ -41,12 +43,12 @@ export function Order({ checkout = false }) {
                   </div>
                 )}
               </div>
-              <strong>${quantity * item.price}</strong>
+              <strong>{price(quantity * unitPrice(item.price, currency))}</strong>
             </li>
           )
         })}
       </ul>
-      <div className="row" aria-live="polite"><strong>Total (USD)</strong><strong>${total}</strong></div>
+      <div className="row" aria-live="polite"><strong>Total ({currency})</strong><strong>{price(total)}</strong></div>
       <div className="row">
         <Link href={checkout ? '/cart' : '/shop'}>{checkout ? (es ? 'Editar carrito' : 'Edit cart') : (es ? 'Seguir comprando' : 'Keep shopping')}</Link>
         {checkout ? (

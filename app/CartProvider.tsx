@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react'
+import { formatMoney, unitPrice, type Currency } from './money'
 import { localize, products, variantLabel } from './catalog'
 
 const storageKey = 'honeymoon.cart.v1'
@@ -29,6 +30,7 @@ const Cart = createContext<{
   dispatch: React.Dispatch<Change>
   ready: boolean
   es: boolean
+  currency: Currency
   showCart: () => void
 } | null>(null)
 
@@ -51,13 +53,14 @@ function readCart(): { lines: Line[]; offline: boolean } {
   }
 }
 
-export function CartProvider({ children, es }: { children: React.ReactNode; es: boolean }) {
+export function CartProvider({ children, es, currency }: { children: React.ReactNode; es: boolean; currency: Currency }) {
   const ready = useSyncExternalStore(subscribe, client, server)
   const [cart, setCart] = useState(() => typeof window === 'undefined'
     ? { lines: [], offline: false } : readCart())
   const lines = ready ? cart.lines : []
   const offline = ready && cart.offline
   const drawer = useRef<HTMLDialogElement>(null)
+  const price = (cents: number) => formatMoney(cents, currency, es)
   const showCart = () => drawer.current?.showModal()
 
   function dispatch(action: Change) {
@@ -70,7 +73,7 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
     }
   }
   return (
-    <Cart.Provider value={{ lines, dispatch, ready, es, showCart }}>
+    <Cart.Provider value={{ lines, dispatch, ready, es, currency, showCart }}>
       {offline && <div role="status">{es ? 'No se ha podido guardar el carrito. Se vaciará al recargar la página.' : 'Cart storage unavailable. Your items will reset on reload.'}</div>}
       {children}
       <dialog ref={drawer} className="cart-drawer" aria-labelledby="drawer-title"
@@ -97,13 +100,13 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
                     <div><strong>{item.name}</strong><br />{variantLabel(line.variant, es)}<br />
                       {es ? 'Cantidad' : 'Quantity'} {line.quantity}
                     </div>
-                    <strong>${item.price * line.quantity}</strong>
+                    <strong>{price(unitPrice(item.price, currency) * line.quantity)}</strong>
                   </li>
                 )
               })}
             </ul>
-            <p className="drawer-total"><span>Subtotal (USD)</span>
-              <strong>${lines.reduce((sum, line) => sum + line.quantity * products.find(p => p.id === line.id)!.price, 0)}</strong></p>
+            <p className="drawer-total"><span>Subtotal ({currency})</span>
+              <strong>{price(lines.reduce((sum, line) => sum + line.quantity * unitPrice(products.find(p => p.id === line.id)!.price, currency), 0))}</strong></p>
             <Link href="/cart" className="action" onClick={() => drawer.current?.close()}>
               {es ? 'Ver carrito' : 'View cart'}
             </Link>

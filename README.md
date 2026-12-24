@@ -12,8 +12,8 @@ Run `npm run lint`, `npm run build` and `npm run typecheck`. After building, run
 
 ## Design and credits
 
-The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. Honeymoon and Poolside pair apparel with a fictional vinyl edition and paper collectibles. The mobile grid keeps prices visible, and size buttons expose sold-out variants. Edit products and USD prices in `app/catalog.ts`. Only item IDs, variants and quantities persist in local storage.
+The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. The shop has separate departments for clothing, accessories and fictional vinyl editions. The mobile grid keeps prices visible, and size buttons expose sold-out variants. Edit products and EUR prices in `app/catalog.ts`. Only item IDs, variants and quantities persist in local storage.
 
-Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The coastal scene, six gallery photographs and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
+Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The flamingo cover and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
-The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. The header switch saves the chosen language in a cookie for one year. Cart item identifiers are shared across languages.
+The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. Header options store language and currency in cookies. Prices default to euros. USD uses a fixed demo rate of €1 = $1.10. Cart item identifiers are shared across languages.

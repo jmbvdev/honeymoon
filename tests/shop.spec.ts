@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function openOptions(page: Page, es = false) {
+  const panel = page.locator('.header-menu:visible')
+  if ((await panel.getAttribute('open')) === null) {
+    await panel.locator('summary').click()
+  }
+  await expect(panel.getByLabel(es ? 'Moneda' : 'Currency')).toBeVisible()
+}
 
 test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
   const link = (name: string) => page.getByRole('link', { name })
@@ -13,16 +21,16 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await button('Add to cart').press('Enter')
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).press('Enter')
   await button('Increase quantity').press('Enter')
-  await expect(page.getByText('$76').first()).toBeVisible()
+  await expect(page.getByText('€76').first()).toBeVisible()
   await page.reload()
-  await expect(page.getByText('M · $38 each')).toBeVisible()
+  await expect(page.getByText('M · €38 each')).toBeVisible()
   await expect(button('Cart (2)')).toBeVisible()
   await button('Decrease quantity').press('Space')
   await link('Keep shopping').press('Enter')
   await link('Heart Sunglasses').press('Enter')
   await button('Add to cart').press('Enter')
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).press('Enter')
-  await expect(page.locator('main').getByText('$64')).toBeVisible()
+  await expect(page.locator('main').getByText('€64')).toBeVisible()
   await page.getByRole('group', { name: /Heart Sunglasses/ }).getByText('Remove').press('Enter')
   await link('Demo checkout').press('Enter')
   await expect(page.locator('main').getByText('Quantity 1')).toBeVisible()
@@ -36,10 +44,9 @@ test('navigate to the fan story and browse the clothing section', async ({ page 
   await page.goto('/')
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip to content')).toBeFocused()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'About' })).toBeFocused()
-  await page.keyboard.press('Enter')
+  const menu = page.locator('summary[aria-label="Menu"]')
+  if (await menu.isVisible()) await menu.press('Enter')
+  await page.getByRole('link', { name: 'About' }).press('Enter')
   await expect(page.getByRole('heading', { name: 'Why I Built Honeymoon' })).toBeVisible()
   await page.getByText('Browse the collections').click()
   await expect(page.locator('.grid a')).toHaveCount(11)
@@ -51,7 +58,7 @@ test('navigate to the fan story and browse the clothing section', async ({ page 
   await page.getByRole('button', { name: 'L', exact: true }).click()
   await page.getByText('Add to cart').click()
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).click()
-  await expect(page.getByText('L · $68 each')).toBeVisible()
+  await expect(page.getByText('L · €68 each')).toBeVisible()
   await page.getByText('Remove').click()
   await expect(page.locator('main').getByText('Your cart is empty')).toBeVisible()
 })
@@ -90,11 +97,12 @@ test('zoom into a product photo and continue shopping', async ({ page }) => {
   await page.getByText('Honeymoon Vinyl').click()
   await page.getByText('Add to cart').click()
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).click()
-  await expect(page.locator('main').getByText('$130')).toBeVisible()
+  await expect(page.locator('main').getByText('€130')).toBeVisible()
 })
 
 test('language preference, creator portrait and cart survive navigation', async ({ page }, info) => {
   await page.goto('/about')
+  await openOptions(page)
   await page.getByRole('button', { name: 'Cambiar a español' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await expect(page.getByRole('heading', { name: 'Por qué hice Honeymoon' })).toBeVisible()
@@ -108,9 +116,11 @@ test('language preference, creator portrait and cart survive navigation', async 
   await expect(page.locator('main').getByText(/Vinilo negro de 12 pulgadas/)).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Tu carrito' })).toBeVisible()
+  await openOptions(page, true)
   await page.getByRole('button', { name: 'Switch to English' }).click()
   await expect(page.locator('main').getByText(/12-inch black vinyl/)).toBeVisible()
   await page.locator('main').getByText('Demo checkout').click()
+  await openOptions(page)
   await page.getByRole('button', { name: 'Cambiar a español' }).click()
   await page.getByText('Confirmar pedido de prueba').click()
   await expect(page.getByText('Pedido de prueba confirmado')).toBeVisible()
@@ -154,7 +164,6 @@ test('measurements update by size and the drawer keeps shoppers on the product',
 })
 
 test('header cart opens in place and the backdrop closes it', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 700 })
   await page.goto('/products/hearts')
   const trigger = page.getByRole('button', { name: 'Cart (0)' })
   await trigger.click()
@@ -164,4 +173,21 @@ test('header cart opens in place and the backdrop closes it', async ({ page }) =
   await expect(drawer).toBeHidden()
   await expect(trigger).toBeFocused()
   await expect(page).toHaveURL(/products\/hearts$/)
+})
+
+test('tablet menu and currency preferences update product and cart prices', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 900 })
+  await page.goto('/products/hearts')
+  await expect(page.locator('main').getByText('€26', { exact: true })).toBeVisible()
+  await expect(page.locator('summary[aria-label="Menu"]')).toBeVisible()
+  await openOptions(page)
+  await page.locator('.header-menu:visible').getByLabel('Currency').selectOption('USD')
+  await page.getByRole('button', { name: 'Save currency' }).click()
+  await expect(page.locator('main').getByText('$28.60', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.locator('main').getByText('$28.60', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Add to cart' }).click()
+  await expect(page.getByRole('dialog', { name: 'Your bag' }).getByText('Subtotal (USD)')).toBeVisible()
+  await page.getByRole('link', { name: 'Demo checkout' }).click()
+  await expect(page.locator('main').getByText('Total (USD)')).toBeVisible()
 })

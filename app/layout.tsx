@@ -6,7 +6,8 @@ import './globals.css'
 import './store.css'
 import Link from 'next/link'
 import { CartProvider, CartLink } from './CartProvider'
-import { changeLanguage, isSpanish } from './language'
+import { changeCurrency, changeLanguage, isSpanish, preferredCurrency } from './language'
+import { NavigationMenu } from './NavigationMenu'
 
 export async function generateMetadata() {
   return {
@@ -18,24 +19,47 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const es = await isSpanish()
+  const [es, currency] = await Promise.all([isSpanish(), preferredCurrency()])
+  const links = (
+    <>
+      <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
+      <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
+    </>
+  )
+  const settings = (
+    <div className="shop-preferences">
+      <form action={changeLanguage}>
+        <button type="submit" className="plain-action" lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
+          {es ? 'English' : 'Español'}
+        </button>
+      </form>
+      <form action={changeCurrency}>
+        <label>{es ? 'Moneda' : 'Currency'}
+          <select name="currency" defaultValue={currency} key={currency}>
+            <option value="EUR">EUR (€)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </label>
+        <button className="plain-action" type="submit">{es ? 'Guardar moneda' : 'Save currency'}</button>
+        <small>{es ? 'Tipo fijo de demostración' : 'Fixed demo rate'}: €1 = $1.10</small>
+      </form>
+    </div>
+  )
   return (
     <html lang={es ? 'es' : 'en'}>
       <body>
-        <CartProvider es={es}>
+        <CartProvider es={es} currency={currency}>
           <a className="skip" href="#main">{es ? 'Saltar al contenido' : 'Skip to content'}</a>
           <header>
-            <nav aria-label={es ? 'Principal' : 'Main'}>
-              <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
-              <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
-            </nav>
+            <nav className="desktop-nav" aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
+            <NavigationMenu label={es ? 'Menú' : 'Menu'} mobile>
+              <nav aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
+              <h2>{es ? 'Opciones' : 'Options'}</h2>
+              {settings}
+            </NavigationMenu>
             <Link className="brand" href="/">Honeymoon</Link>
             <div className="tools">
-              <form action={changeLanguage}>
-                <button lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
-                  {es ? 'EN' : 'ES'}
-                </button>
-              </form>
+              <NavigationMenu label={es ? 'Opciones' : 'Options'}>{settings}</NavigationMenu>
               <CartLink />
             </div>
           </header>
