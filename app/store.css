@@ -30,7 +30,7 @@ fieldset p { font-size: .875rem }
   .split { grid-template-columns: 1fr 1fr; gap: 6vw }
 }
 @media (min-width: 900px) {
-  .grid { grid-template-columns: repeat(4, 1fr) }
+  .grid { grid-template-columns: repeat(3, 1fr) }
 }
 .bag { justify-self: end; display: flex; align-items: center; gap: 5px; padding: 10px 0 }
 .order { max-width: 900px; margin: auto }
@@ -62,3 +62,13 @@ button:disabled { opacity: .65; cursor: default }
   header .brand { font-size: 22px }
   header nav { gap: 8px }
 }
+.photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 24px }
+.photos button, dialog button { padding: 0; background: none; border: 0 }
+.photos button { cursor: zoom-in }
+.photos img, dialog img { display: block; width: 100%; height: auto }
+dialog { width: min(94vw, 78dvh, 750px); border: none; background: var(--paper); color: var(--wine); padding: 12px }
+dialog::backdrop { background: #210b13cc }
+dialog div { display: flex; align-items: center; gap: 8px; padding-top: 8px }
+dialog button { min-width: 44px; min-height: 44px; font-size: 1.4rem }
+dialog button:last-child { margin-left: auto; font-size: 1rem }
+@media (min-width: 900px) { .photos { grid-template-columns: repeat(6, 1fr) } }

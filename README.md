@@ -12,8 +12,8 @@ Run `npm run lint`, `npm run build` and `npm run typecheck`. After building, run
 
 ## Design and credits
 
-The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. Pacific Drive and Poolside pair clothing with paper collectibles. The mobile grid keeps prices visible, and size buttons expose sold-out variants. Edit products and USD prices in `app/catalog.ts`. Only item IDs, variants and quantities persist in local storage.
+The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. Honeymoon and Poolside pair apparel with a fictional vinyl edition and paper collectibles. The mobile grid keeps prices visible, and size buttons expose sold-out variants. Edit products and USD prices in `app/catalog.ts`. Only item IDs, variants and quantities persist in local storage.
 
-Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The coastal scene and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
+Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The coastal scene, six gallery photographs and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
 The creator’s portrait is pending. Replace the marked placeholder in `app/about/page.tsx` when the photo is available.

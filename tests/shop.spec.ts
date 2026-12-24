@@ -5,8 +5,8 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
   await link('Shop the collection').press('Enter')
-  await expect(page.locator('.grid a')).toHaveCount(2)
-  await link('Pacific Drive Tee').press('Enter')
+  await expect(page.locator('.grid a')).toHaveCount(4)
+  await link('Honeymoon Tee').press('Enter')
   await expect(button('XL')).toBeDisabled()
   await expect(button('Add to cart')).toBeDisabled()
   await button('M').press('Space')
@@ -40,7 +40,7 @@ test('navigate to the fan story and browse both collections', async ({ page }) =
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Why I Built Honeymoon' })).toBeVisible()
   await page.getByText('Browse the collections').click()
-  await expect(page.locator('.grid a')).toHaveCount(4)
+  await expect(page.locator('.grid a')).toHaveCount(6)
   await page.getByRole('link', { name: 'Poolside', exact: true }).click()
   await expect(page.locator('.grid a')).toHaveCount(2)
   await page.getByText('Honeymoon Crewneck').click()
@@ -54,7 +54,7 @@ test('navigate to the fan story and browse both collections', async ({ page }) =
 
 test('all pages fit a narrow viewport and serve their images', async ({ page }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 640 })
-  for (const path of ['/', '/about', '/shop', '/shop/pacific', '/products/palms', '/cart', '/checkout']) {
+  for (const path of ['/', '/about', '/shop', '/shop/honeymoon', '/products/palms', '/cart', '/checkout']) {
     await page.goto(path)
     await page.evaluate(async () => {
       await document.fonts.ready
@@ -66,4 +66,25 @@ test('all pages fit a narrow viewport and serve their images', async ({ page }, 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true)
     if (path === '/') await page.screenshot({ path: info.outputPath('home.jpg'), fullPage: true, scale: 'css' })
   }
+})
+
+test('open the album and shop the new Honeymoon pieces', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Honeymoon', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /red sunhat/ }).press('Enter')
+  const viewer = page.getByRole('dialog')
+  await expect(viewer).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(viewer.getByRole('img', { name: /telephone/ })).toBeVisible()
+  await viewer.getByLabel('Next photo').click()
+  await expect(viewer.getByText('1 / 6')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(viewer).toBeHidden()
+  await page.getByText('Honeymoon Racing Jacket').click()
+  await page.getByRole('button', { name: 'S', exact: true }).click()
+  await page.getByText('Add to cart').click()
+  await page.getByText('Keep shopping').click()
+  await page.getByText('Honeymoon Vinyl').click()
+  await page.getByText('Add to cart').click()
+  await expect(page.getByText('$130')).toBeVisible()
 })
