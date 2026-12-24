@@ -6,30 +6,17 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
+import { createDemoOrder, recoverDemoOrder } from '../checkout/demo-order'
+import { receiptNumber, type Receipt } from '../checkout/receipt'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
 import { useCart } from '../CartProvider'
 
-type Receipt = {
-  number: string
-  method: string
-  total: string
-  items: {
-    id: string
-    variant: string
-    name: string
-    option: string
-    isSize: boolean
-    quantity: number
-    subtotal: string
-  }[]
-}
-
 const subscribe = () => () => {}
-const serverReceipt = () => null
+const noLocalReceipt = () => null
 const receiptKey = (number: string) => 'honeymoon.receipt.v1.' + number
 
 function savedReceipt(number?: string) {
-  if (!number || !/^HM-[A-F0-9]{12}$/.test(number)) return null
+  if (!number || !receiptNumber.test(number)) return null
   const key = receiptKey(number)
   try {
     const persisted = localStorage.getItem(key)
@@ -60,32 +47,33 @@ function parseReceipt(raw: string | null, number?: string): Receipt | null {
   return null
 }
 
-export function Order({ checkout = false, stripeEnabled = false, canceled = false, orderNumber }: {
+export function Order({ checkout = false, stripeEnabled = false, canceled = false, orderNumber, serverReceipt }: {
   checkout?: boolean
   stripeEnabled?: boolean
   canceled?: boolean
   orderNumber?: string
+  serverReceipt?: Receipt | null
 }) {
   const { lines, dispatch, ready, es, currency } = useCart()
   const router = useRouter()
   const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null)
-  const rawReceipt = useSyncExternalStore(subscribe, () => savedReceipt(orderNumber), serverReceipt)
+  const rawReceipt = useSyncExternalStore(subscribe, () => savedReceipt(orderNumber), noLocalReceipt)
   useEffect(() => {
-    if (!orderNumber || !rawReceipt || !parseReceipt(rawReceipt, orderNumber)) return
-    const key = receiptKey(orderNumber)
-    try {
-      if (sessionStorage.getItem(key) === rawReceipt) {
-        localStorage.setItem(key, rawReceipt)
-        sessionStorage.removeItem(key)
-      }
-    } catch {
-      // Preserve the original receipt if permanent browser storage is blocked.
-    }
-  }, [orderNumber, rawReceipt])
+    if (serverReceipt || !orderNumber) return
+    const legacy = parseReceipt(rawReceipt, orderNumber)
+    if (!legacy) return
+    let active = true
+    void recoverDemoOrder(legacy).then(recovered => {
+      if (active && recovered) router.refresh()
+    }).catch(() => {
+      // The old receipt remains visible in the original browser.
+    })
+    return () => { active = false }
+  }, [orderNumber, rawReceipt, router, serverReceipt])
 
-  const complete = orderNumber
+  const complete = serverReceipt ?? (orderNumber
     ? parseReceipt(rawReceipt, orderNumber)
-    : (checkout && !lines.length ? currentReceipt : null)
+    : (checkout && !lines.length ? currentReceipt : null))
 
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (complete || !lines.length) return (
@@ -165,37 +153,13 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
           </div>
         </section>
         {checkout && (
-          <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={method => {
-            const reference = Array.from(crypto.getRandomValues(new Uint8Array(6)),
-              byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
-            const receipt: Receipt = {
-              number: 'HM-' + reference,
-              method,
-              total: price(total),
-              items: items.map(({ id, variant, quantity, item }) => ({
-                id,
-                variant,
-                name: item.name,
-                option: variantLabel(variant, es),
-                isSize: item.category === 'clothing',
-                quantity,
-                subtotal: price(quantity * unitPrice(item.price, currency)),
-              })),
-            }
+          <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={async method => {
+            const receipt = await createDemoOrder(method, lines)
+            if (!receipt) return false
             setCurrentReceipt(receipt)
-            try {
-              const key = receiptKey(receipt.number)
-              const snapshot = JSON.stringify(receipt)
-              try {
-                localStorage.setItem(key, snapshot)
-              } catch {
-                sessionStorage.setItem(key, snapshot)
-              }
-              router.replace('/checkout?order=' + receipt.number)
-            } catch {
-              // The receipt can still be shown for this page visit.
-            }
             dispatch({ clear: true })
+            router.replace('/checkout?order=' + receipt.number)
+            return true
           }} />
         )}
       </div>

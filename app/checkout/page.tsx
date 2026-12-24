@@ -1,3 +1,4 @@
+import { findReceipt } from './receipt-store'
 import { stripeSandbox } from './stripe'
 import { Order } from '../cart/Order'
 
@@ -11,5 +12,7 @@ export default async function Page({ searchParams }: {
   searchParams: Promise<{ canceled?: string; order?: string | string[] }>
 }) {
   const { canceled, order } = await searchParams
-  return <section className="section order"><Order checkout orderNumber={typeof order === 'string' ? order : undefined} stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
+  const orderNumber = typeof order === 'string' ? order : undefined
+  const receipt = orderNumber ? await findReceipt(orderNumber) : null
+  return <section className="section order"><Order checkout orderNumber={orderNumber} serverReceipt={receipt} stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
 }

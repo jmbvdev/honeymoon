@@ -8,7 +8,7 @@ async function openOptions(page: Page, es = false) {
   await expect(panel.getByRole('group', { name: es ? 'Moneda' : 'Currency' })).toBeVisible()
 }
 
-test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
+test('browse, select a size and place a demo order by keyboard', async ({ page, browser }) => {
   const link = (name: string) => page.getByRole('link', { name })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
@@ -40,7 +40,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await expect(page.getByRole('heading', { name: 'Sample order complete' })).toBeVisible()
   const receipt = page.getByRole('region', { name: 'Order summary' })
   await expect(page.locator('.order-success-mark')).toBeVisible()
-  const reference = receipt.getByText(/^HM-[A-F0-9]{12}$/)
+  const reference = receipt.getByText(/^HM-[A-F0-9]{32}$/)
   await expect(reference).toBeVisible()
   const orderNumber = await reference.innerText()
   await expect(page).toHaveURL(url => url.searchParams.get('order') === orderNumber)
@@ -64,20 +64,24 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await page.goto('/cart')
   await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible()
   await expect(page.locator('.order-receipt')).toHaveCount(0)
-  const context = page.context()
   await page.close()
-  const reopened = await context.newPage()
-  await reopened.goto(confirmation)
-  const reopenedReceipt = reopened.getByRole('region', { name: 'Order summary' })
-  await expect(reopenedReceipt.getByText(orderNumber, { exact: true })).toBeVisible()
-  await expect(reopenedReceipt).toContainText('Honeymoon Tee')
-  await expect(reopenedReceipt).toContainText('Size M')
-  await expect(reopenedReceipt).toContainText('Quantity 2')
-  await expect(reopenedReceipt).toContainText('Heart Sunglasses')
-  await expect(reopenedReceipt).toContainText('Quantity 1')
-  await expect(reopenedReceipt.getByText('$112.20', { exact: true })).toBeVisible()
-  await expect(reopened.locator('.order-success-mark')).toBeVisible()
-  await expect(reopened.getByRole('button', { name: 'Cart (0)' })).toBeVisible()
+  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 } })
+  try {
+    const reopened = await context.newPage()
+    await reopened.goto(confirmation)
+    const reopenedReceipt = reopened.getByRole('region', { name: 'Resumen del pedido' })
+    await expect(reopenedReceipt.getByText(orderNumber, { exact: true })).toBeVisible()
+    await expect(reopenedReceipt).toContainText('Honeymoon Tee')
+    await expect(reopenedReceipt).toContainText('Talla M')
+    await expect(reopenedReceipt).toContainText('Cantidad 2')
+    await expect(reopenedReceipt).toContainText('Heart Sunglasses')
+    await expect(reopenedReceipt).toContainText('Cantidad 1')
+    await expect(reopenedReceipt.getByText('$112.20', { exact: true })).toBeVisible()
+    await expect(reopened.locator('.order-success-mark')).toBeVisible()
+    await expect(reopened.getByRole('button', { name: 'Carrito (0)' })).toBeVisible()
+  } finally {
+    await context.close()
+  }
 })
 
 test('navigate to the fan story and browse the clothing section', async ({ page }) => {

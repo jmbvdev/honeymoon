@@ -30,13 +30,14 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
   es: boolean
   total: string
   stripeEnabled: boolean
-  onComplete: (method: Method) => void
+  onComplete: (method: Method) => Promise<boolean>
 }) {
   const [method, select] = useState<Method>('Visa')
   const [card, setCard] = useState(emptyCard)
   const [edited, setEdited] = useState<Partial<Record<keyof DemoCard, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [processing, setProcessing] = useState(false)
+  const [failed, setFailed] = useState(false)
   const approval = useRef<HTMLDialogElement>(null)
   const pendingPayment = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -53,11 +54,17 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
   function confirmPayment() {
     if (pendingPayment.current !== null) return
     setProcessing(true)
-    pendingPayment.current = setTimeout(() => {
-      pendingPayment.current = null
-      approval.current?.close()
-      setProcessing(false)
-      onComplete(method)
+    setFailed(false)
+    pendingPayment.current = setTimeout(async () => {
+      try {
+        if (await onComplete(method)) approval.current?.close()
+        else setFailed(true)
+      } catch {
+        setFailed(true)
+      } finally {
+        pendingPayment.current = null
+        setProcessing(false)
+      }
     }, 850)
   }
   const authorization = {
@@ -80,6 +87,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
             return
           }
         }
+        setFailed(false)
         approval.current?.showModal()
       }}>
         <fieldset className="payment-methods">
@@ -120,6 +128,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
           <div><dt>Total</dt><dd>{total}</dd></div>
         </dl>
         <span className="visually-hidden" role="status">{processing && (es ? 'Procesando pago de prueba' : 'Processing test payment')}</span>
+        {failed && <p role="alert">{es ? 'No se pudo guardar el pedido. Inténtalo de nuevo.' : 'The order could not be saved. Please try again.'}</p>}
         <button className="action" type="button" disabled={processing} onClick={confirmPayment}>
           {processing && <span className="payment-spinner" aria-hidden="true" />}
           {processing ? (es ? 'Procesando…' : 'Processing…') : (es ? 'Confirmar pedido' : 'Confirm order')}
