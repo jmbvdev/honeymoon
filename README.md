@@ -16,7 +16,7 @@ The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. The 
 
 Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The flamingo cover and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
-The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. Header options store language and currency in cookies. Prices default to euros. USD uses a fixed demo rate of €1 = $1.10. Cart item identifiers are shared across languages.
+The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. Header options store language and currency in cookies. Spanish defaults to EUR and English to USD. Manual currency preferences are saved per language. USD uses a fixed demo rate of €1 = $1.10. Cart item identifiers are shared across languages.
 
 ## Stripe Checkout
 

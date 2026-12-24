@@ -7,15 +7,19 @@ export async function isSpanish() {
   return languages.match(/(?:^|,\s*)(es|en)\b/i)?.[1].toLowerCase() === 'es'
 }
 
-export async function changeLanguage() {
+export async function changeLanguage(form: FormData) {
   'use server'
-  const next = await isSpanish() ? 'en' : 'es'
+  const next = form.get('language')
+  if (next !== 'en' && next !== 'es') return
   const jar = await cookies()
   jar.set('honeymoon-language', next, { path: '/', sameSite: 'lax', maxAge: 31536000 })
 }
 
 export async function preferredCurrency() {
-  return (await cookies()).get('honeymoon-currency')?.value === 'USD' ? 'USD' : 'EUR'
+  const es = await isSpanish()
+  const value = (await cookies()).get(es ? 'honeymoon-currency-es' : 'honeymoon-currency-en')?.value
+  if (value === 'EUR' || value === 'USD') return value
+  return es ? 'EUR' : 'USD'
 }
 
 export async function changeCurrency(form: FormData) {
@@ -23,5 +27,5 @@ export async function changeCurrency(form: FormData) {
   const value = form.get('currency')
   if (value !== 'EUR' && value !== 'USD') return
   const jar = await cookies()
-  jar.set('honeymoon-currency', value, { path: '/', sameSite: 'lax', maxAge: 31536000 })
+  jar.set(await isSpanish() ? 'honeymoon-currency-es' : 'honeymoon-currency-en', value, { path: '/', sameSite: 'lax', maxAge: 31536000 })
 }

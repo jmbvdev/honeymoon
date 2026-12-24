@@ -29,20 +29,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = (
     <div className="shop-preferences">
       <form action={changeLanguage}>
-        <span className="preference-label">{es ? 'Idioma' : 'Language'}</span>
-        <button type="submit" className="plain-action" lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
-          {es ? 'English' : 'Español'}
-        </button>
+        <fieldset>
+          <legend>{es ? 'Idioma' : 'Language'}</legend>
+          <div className="preference-options">
+            <button type="submit" name="language" value="es" lang="es" aria-pressed={es}>Español</button>
+            <button type="submit" name="language" value="en" lang="en" aria-pressed={!es}>English</button>
+          </div>
+        </fieldset>
       </form>
       <form action={changeCurrency}>
-        <label>{es ? 'Moneda' : 'Currency'}
-          <select name="currency" defaultValue={currency} key={currency}>
-            <option value="EUR">EUR (€)</option>
-            <option value="USD">USD ($)</option>
-          </select>
-        </label>
-        <button className="plain-action" type="submit">{es ? 'Guardar moneda' : 'Save currency'}</button>
-        <small>{es ? 'Tipo fijo de demostración' : 'Fixed demo rate'}: €1 = $1.10</small>
+        <fieldset>
+          <legend>{es ? 'Moneda' : 'Currency'}</legend>
+          <div className="preference-options">
+            <button type="submit" name="currency" value="EUR" aria-pressed={currency === 'EUR'}>€ EUR</button>
+            <button type="submit" name="currency" value="USD" aria-pressed={currency === 'USD'}>$ USD</button>
+          </div>
+        </fieldset>
       </form>
     </div>
   )
@@ -55,7 +57,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav className="desktop-nav" aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
             <NavigationMenu label={es ? 'Menú' : 'Menu'} mobile>
               <nav aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
-              <h2>{es ? 'Opciones' : 'Options'}</h2>
               {settings}
             </NavigationMenu>
             <Link className="brand" href="/">Honeymoon</Link>
