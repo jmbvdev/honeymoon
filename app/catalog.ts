@@ -14,6 +14,11 @@ import rose_cap from './images/rose-cap.webp'
 import rose_scarf from './images/rose-scarf.webp'
 import lagoon_vinyl from './images/lagoon-vinyl.webp'
 
+import rose_hoodie from './images/rose-hoodie.webp'
+import rose_tote from './images/rose-tote.webp'
+import honey_eyes from './images/honey-eyes.webp'
+import pool_vinyl from './images/pool-vinyl.webp'
+
 export const categories = {
   clothing: ['Clothing', 'Ropa'],
   accessories: ['Accessories', 'Accesorios'],
@@ -34,6 +39,22 @@ export type Product = {
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
 export const products: Product[] = [
+  {
+    id: 'rose-hoodie', category: 'clothing', image: rose_hoodie, name: 'Flamingo Hoodie', price: 76,
+    alt: 'Pink hoodie with small flamingo embroidery', description: 'Soft cotton fleece with a roomy hood and embroidered flamingo.', variants: sizes, unavailable: 'XXL',
+  },
+  {
+    id: 'rose-tote', category: 'accessories', image: rose_tote, name: 'Rose Canvas Tote', price: 24,
+    alt: 'Cream canvas tote with red handles and roses', description: 'Heavy cotton canvas with contrasting handles and embroidered roses.', variants: ['One size'],
+  },
+  {
+    id: 'honey-eyes', category: 'accessories', image: honey_eyes, name: 'Honey Cat-Eye Sunglasses', price: 28,
+    alt: 'Amber tortoiseshell cat-eye glasses', description: 'Amber tortoiseshell frames with softly pointed corners.', variants: ['One size'],
+  },
+  {
+    id: 'pool-vinyl', category: 'vinyl', image: pool_vinyl, name: 'Poolside Ivory Vinyl', price: 38,
+    alt: 'Ivory vinyl with a poolside parasol on the sleeve', description: 'Fictional 12-inch ivory pressing with a poolside sleeve. No audio included.', variants: ['12-inch ivory vinyl'],
+  },
   {
     id: 'flamingo-tee', category: 'clothing', image: flamingo_tee, name: 'Flamingo Tee', price: 42,
     alt: 'Blue tee with embroidered pink flamingos', description: 'Powder-blue cotton tee with embroidered flamingos.', variants: sizes, unavailable: 'XXL',
@@ -109,6 +130,10 @@ const spanish: Record<string, Pick<Product, 'name' | 'alt' | 'description'>> = {
   'sunhat': { name: 'Sombrero rojo', alt: 'Sombrero rojo de ala ancha con lazo', description: 'Sombrero de paja trenzada con ala ancha y cinta a juego.' },
   'villa-poster': { name: 'Póster Villa', alt: 'Balcón junto al mar cubierto de buganvillas', description: 'Un balcón al sol junto al mar, impreso en papel mate. Sin marco.' },
   'cherry-vinyl': { name: 'Vinilo Honeymoon rojo cereza', alt: 'Vinilo rojo con una portada marfil de rosas', description: 'Edición ficticia de 12 pulgadas en rojo cereza con portada de rosas. No incluye audio.' },
+  'rose-hoodie': { name: 'Sudadera Flamenco', alt: 'Sudadera rosa con un flamenco bordado', description: 'Algodón afelpado con capucha amplia y un flamenco bordado.' },
+  'rose-tote': { name: 'Bolso de lona Rosas', alt: 'Bolso de lona crema con asas rojas y rosas', description: 'Lona gruesa de algodón con asas en contraste y rosas bordadas.' },
+  'honey-eyes': { name: 'Gafas Cat Eye Miel', alt: 'Gafas de ojos de gato en carey ámbar', description: 'Montura de carey ámbar con las esquinas ligeramente puntiagudas.' },
+  'pool-vinyl': { name: 'Vinilo Poolside Marfil', alt: 'Vinilo marfil con una sombrilla junto a la piscina en la portada', description: 'Edición ficticia de 12 pulgadas en marfil con una portada de piscina. No incluye audio.' },
   'flamingo-tee': { name: 'Camiseta Flamencos', alt: 'Camiseta azul con flamencos bordados', description: 'Camiseta de algodón azul claro con flamencos bordados.' },
   'rose-cap': { name: 'Gorra Rosa', alt: 'Gorra marfil con visera burdeos y una rosa roja', description: 'Gorra de algodón con cierre ajustable y una rosa bordada.' },
   'rose-scarf': { name: 'Pañuelo Rosas', alt: 'Pañuelo marfil estampado con rosas', description: 'Pañuelo cuadrado con borde burdeos y estampado de rosas.' },
@@ -157,6 +182,7 @@ export function variantLabel(value: string, es: boolean) {
     'Cherry red': 'Rojo cereza',
     'One size': 'Talla única',
     '18 × 24 in': '18 × 24 pulgadas',
+    '12-inch ivory vinyl': 'Vinilo marfil de 12 pulgadas',
     '12-inch pink vinyl': 'Vinilo rosa de 12 pulgadas',
     '12-inch cherry vinyl': 'Vinilo rojo cereza de 12 pulgadas',
     'Set of 3': 'Juego de 3',

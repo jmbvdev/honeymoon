@@ -111,7 +111,6 @@ body:has(.cart-drawer[open]) { overflow: hidden }
 .garment-measurements :is(th, td) { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line) }
 .selected-size { background: var(--sand) }
 .tools button.bag { min-width: 44px; padding-inline: 8px; border: 0 }
-.shop-index > section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line) }
 .author-credit { display: block; margin-top: 8px; font-size: .82rem }
 .category-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 @media (max-width: 420px) { .category-strip a { font-size: clamp(16px, 4.4vw, 20px); padding-inline: 3px } }
@@ -167,14 +166,21 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .product-viewer .viewer-image .viewer-zoom img { width: 100%; height: auto; max-height: none }
 .hero h1 { margin-bottom: 12px }
 .hero-credit {
-  margin: 0 auto 18px; color: #4b1728;
+  margin: 0 auto 18px; color: #fff3d4;
+  text-shadow: 0 1px 3px #20141d, 0 1px 7px #20141d, 0 0 12px #20141d;
   font: italic 500 clamp(16px, 2.8vw, 19px)/1.4 var(--display);
 }
 .hero-credit a {
   display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 8px;
   text-decoration: none;
 }
-.hero-credit a:hover { color: #72172a }
+.hero-credit a:hover { color: #ffe4a0 }
 .hero-credit a:hover svg { transform: translateY(-2px) }
-.hero-credit-heart { font: 16px/1 'DM Sans', sans-serif }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.hero-credit svg { flex: 0 0 auto; filter: drop-shadow(0 1px 2px #27151b) }
+.shop-catalog .catalog-tabs { gap: 4px; margin: 24px 0 0; padding-bottom: 12px }
+.shop-catalog .catalog-controls label { flex: 1 1 135px; max-width: 290px }
+.shop-catalog .catalog-controls label:first-child { flex-basis: 185px; max-width: 420px }
+@media (max-width: 560px) {
+  .shop-catalog .catalog-controls label:first-child { flex-basis: 100%; max-width: none }
+}
