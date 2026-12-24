@@ -8,9 +8,24 @@ import { localize, products, variantLabel } from '../catalog'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
 import { useCart } from '../CartProvider'
 
+type Receipt = {
+  number: string
+  method: string
+  total: string
+  items: {
+    id: string
+    variant: string
+    name: string
+    option: string
+    isSize: boolean
+    quantity: number
+    subtotal: string
+  }[]
+}
+
 export function Order({ checkout = false, stripeEnabled = false, canceled = false }) {
   const { lines, dispatch, ready, es, currency } = useCart()
-  const [complete, setComplete] = useState<{ method: string; total: string } | null>(null)
+  const [complete, setComplete] = useState<Receipt | null>(null)
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (!lines.length) return (
     <div role="status">
@@ -23,10 +38,27 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
       )}
       <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
       {complete && (
-        <dl className="order-receipt">
-          <div><dt>{es ? 'Método' : 'Payment method'}</dt><dd>{complete.method}</dd></div>
-          <div><dt>Total</dt><dd>{complete.total}</dd></div>
-        </dl>
+        <section className="order-receipt" aria-label={es ? 'Resumen del pedido' : 'Order summary'}>
+          <dl className="receipt-details">
+            <div><dt>{es ? 'Número de pedido' : 'Order number'}</dt><dd>{complete.number}</dd></div>
+            <div><dt>{es ? 'Método' : 'Payment method'}</dt><dd>{complete.method}</dd></div>
+          </dl>
+          <ul className="receipt-items">
+            {complete.items.map(item => (
+              <li key={item.id + ':' + item.variant}>
+                <div>
+                  <strong>{item.name}</strong>
+                  <div>{item.isSize ? (es ? 'Talla' : 'Size') + ' ' : ''}{item.option}</div>
+                  <div>{es ? 'Cantidad' : 'Quantity'} {item.quantity}</div>
+                </div>
+                <span>{item.subtotal}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="receipt-details receipt-total">
+            <div><dt>Total</dt><dd>{complete.total}</dd></div>
+          </dl>
+        </section>
       )}
       <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
       <Link className="action" href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
@@ -73,8 +105,23 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
         </section>
         {checkout && (
           <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={method => {
+            const reference = Array.from(crypto.getRandomValues(new Uint8Array(6)),
+              byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
+            setComplete({
+              number: 'HM-' + reference,
+              method,
+              total: price(total),
+              items: items.map(({ id, variant, quantity, item }) => ({
+                id,
+                variant,
+                name: item.name,
+                option: variantLabel(variant, es),
+                isSize: item.category === 'clothing',
+                quantity,
+                subtotal: price(quantity * unitPrice(item.price, currency)),
+              })),
+            })
             dispatch({ clear: true })
-            setComplete({ method, total: price(total) })
           }} />
         )}
       </div>

@@ -196,13 +196,18 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .visa-mark { color: #1434cb; font: italic 700 .88rem 'DM Sans', sans-serif }
 dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; color: var(--ink) }
 .payment-approval h2 { margin-top: 12px; font-size: clamp(26px, 5vw, 36px) }
-.payment-approval dl, .order-receipt { margin: 18px 0; border-top: 1px solid var(--line) }
-.payment-approval dl > div, .order-receipt > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line) }
-.payment-approval dd, .order-receipt dd { margin: 0; font-weight: 600 }
+.payment-approval dl, .receipt-details { margin: 18px 0; border-top: 1px solid var(--line) }
+.payment-approval dl > div, .receipt-details > div, .receipt-items li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.payment-approval dd, .receipt-details dd { margin: 0; font-weight: 600 }
 .payment-approval button.action { min-height: 48px; color: var(--paper); background: var(--wine); padding: 10px 16px; font-size: 1rem; justify-content: center }
 .payment-approval button.plain-action { display: flex; justify-content: center; width: 100%; margin-top: 8px; padding: 8px; font-size: 1rem; border: 1px solid var(--line); color: var(--wine) }
 .payment-approval button.plain-action:hover { background: var(--sand); border-color: var(--wine); color: var(--wine) }
-.order-receipt { max-width: 420px }
+.order-receipt { max-width: 560px }
+.receipt-items { margin: 0; padding: 0; list-style: none }
+.receipt-items li { align-items: start; padding-block: 14px }
+.receipt-items li > span { flex-shrink: 0 }
+.receipt-items li div div { font-size: .9rem }
+.receipt-total { margin-top: 0; border-top: 0; font-weight: 600 }
 .demo-card { margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); background: var(--paper) }
 .demo-card legend { padding-inline: 5px; font-weight: 600 }
 .demo-card small { display: block; font-size: .79rem; line-height: 1.4 }
