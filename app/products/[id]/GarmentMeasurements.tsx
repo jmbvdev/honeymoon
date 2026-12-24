@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { clothingMeasurements } from '../../clothing-measurements'
 import { useDismissibleDetails } from '../../useDismissibleDetails'
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -15,7 +16,7 @@ const measurements: Record<string, number[][]> = {
 export function GarmentMeasurements({ id, variant, es }: { id: string; variant: string; es: boolean }) {
   const details = useDismissibleDetails()
   const [unit, setUnit] = useState<'cm' | 'in'>('cm')
-  const rows = measurements[id]
+  const rows = measurements[id] ?? clothingMeasurements(id)
   if (!rows) return null
   const labels = es ? ['Ancho de pecho', 'Largo', 'Manga'] : ['Chest width', 'Length', 'Sleeve']
   const chosen = rows[sizes.indexOf(variant)]
@@ -27,7 +28,7 @@ export function GarmentMeasurements({ id, variant, es }: { id: string; variant: 
     <div className="garment-measurements">
       <dl aria-live="polite">
         {chosen && labels.map((label, index) => (
-          <div key={label}><dt>{label}</dt><dd>{format(chosen[index])} {unit}</dd></div>
+          <div key={label}><dt>{label}</dt><dd>{chosen[index] ? format(chosen[index]) + ' ' + unit : '—'}</dd></div>
         ))}
       </dl>
       <details {...details}>
@@ -40,7 +41,7 @@ export function GarmentMeasurements({ id, variant, es }: { id: string; variant: 
           <thead><tr><th scope="col">{es ? 'Talla' : 'Size'}</th>{labels.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{rows.map((row, index) => (
             <tr key={sizes[index]} className={variant === sizes[index] ? 'selected-size' : undefined}>
-              <th scope="row">{sizes[index]}</th>{row.map((value, i) => <td key={labels[i]}>{format(value)}</td>)}
+              <th scope="row">{sizes[index]}</th>{row.map((value, i) => <td key={labels[i]}>{value ? format(value) : '—'}</td>)}
             </tr>
           ))}</tbody>
         </table>

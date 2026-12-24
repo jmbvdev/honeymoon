@@ -1,3 +1,5 @@
+import { clothingProducts, clothingTranslations } from './clothing'
+import type { clothingGenders } from './clothing-genders'
 import jacket from './images/jacket.png'
 import vinyl from './images/vinyl.png'
 import script from './images/script.png'
@@ -30,6 +32,7 @@ export type Product = {
   name: string
   price: number
   category: keyof typeof categories | null
+  gender?: keyof typeof clothingGenders
   alt: string
   description: string
   variants: string[]
@@ -123,9 +126,11 @@ export const products: Product[] = [
     description: 'Three views from a California summer. Each 4 × 6 inch card has a blank back for a handwritten note.',
     variants: ['Set of 3'],
   },
+  ...clothingProducts,
 ]
 
 const spanish: Record<string, Pick<Product, 'name' | 'alt' | 'description'>> = {
+  ...clothingTranslations,
   'hearts': { name: 'Gafas de corazón', alt: 'Montura roja con forma de corazón', description: 'Montura roja translúcida con lentes oscuras.' },
   'sunhat': { name: 'Sombrero rojo', alt: 'Sombrero rojo de ala ancha con lazo', description: 'Sombrero de paja trenzada con ala ancha y cinta a juego.' },
   'villa-poster': { name: 'Póster Villa', alt: 'Balcón junto al mar cubierto de buganvillas', description: 'Un balcón al sol junto al mar, impreso en papel mate. Sin marco.' },

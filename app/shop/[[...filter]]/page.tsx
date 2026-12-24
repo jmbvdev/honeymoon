@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { categories, localize, products } from '../../catalog'
+import { clothingGenders } from '../../clothing-genders'
 import { Grid } from '../../Grid'
 import { isSpanish } from '../../language'
 import { CatalogControls } from '../CatalogControls'
@@ -24,10 +25,13 @@ export default async function Shop({ params, searchParams }: {
   const sort = query.sort === 'low' || query.sort === 'high' ? query.sort : ''
   const showSize = path === 'all' || path === 'clothing'
   const size = showSize && typeof query.size === 'string' ? query.size : ''
+  const gender = showSize && typeof query.gender === 'string' && Object.hasOwn(clothingGenders, query.gender)
+    ? query.gender : ''
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const term = normalize(search)
   const matching = products.filter(product =>
     product.category && (path === 'all' || product.category === path)
+    && (!gender || (product.category === 'clothing' && (product.gender ?? 'unisex') === gender))
     && (!size || (product.category === 'clothing' && product.variants.includes(size) && product.unavailable !== size))
     && normalize(localize(product, es).name).includes(term)
   )
@@ -43,7 +47,7 @@ export default async function Shop({ params, searchParams }: {
           <Link key={id} href={'/shop/' + id} aria-current={path === id ? 'page' : undefined}>{names[es ? 1 : 0]}</Link>
         ))}
       </nav>
-      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} showSize={showSize} es={es} />
+      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} />
       <p className="result-count" role="status">{matching.length} {es ? (matching.length === 1 ? 'producto' : 'productos') : (matching.length === 1 ? 'product' : 'products')}</p>
       {matching.length ? <Grid es={es} items={matching} /> : <p>{es ? 'Prueba otra búsqueda o quita algún filtro.' : 'Try a different search or clear a filter.'}</p>}
     </section>

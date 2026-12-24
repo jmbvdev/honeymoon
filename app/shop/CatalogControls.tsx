@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { clothingGenders } from '../clothing-genders'
 
-export function CatalogControls({ path, search, sort, size, showSize, es }: {
+export function CatalogControls({ path, search, sort, size, gender, showSize, es }: {
   path: string
   search: string
   sort: string
   size: string
+  gender: string
   showSize: boolean
   es: boolean
 }) {
@@ -44,12 +46,18 @@ export function CatalogControls({ path, search, sort, size, showSize, es }: {
         <option value="high">{es ? 'Precio descendente' : 'Price high to low'}</option>
       </select></label>
       {showSize && (
+        <label>{es ? 'Género' : 'Gender'}<select name="gender" defaultValue={gender} onChange={() => apply()}>
+          <option value="">{es ? 'Todos' : 'All genders'}</option>
+          {Object.entries(clothingGenders).map(([id, names]) => <option key={id} value={id}>{names[es ? 1 : 0]}</option>)}
+        </select></label>
+      )}
+      {showSize && (
         <label>{es ? 'Talla disponible' : 'Available size'}<select name="size" defaultValue={size} onChange={() => apply()}>
           <option value="">{es ? 'Todas las tallas' : 'All sizes'}</option>
           {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(value => <option key={value}>{value}</option>)}
         </select></label>
       )}
-      {(search || sort || size) && <Link className="plain-action" href={path} scroll={false} onClick={() => {
+      {(search || sort || size || gender) && <Link className="plain-action" href={path} scroll={false} onClick={() => {
         if (timer.current) clearTimeout(timer.current)
         for (const field of form.current?.querySelectorAll('input, select') ?? []) {
           (field as HTMLInputElement | HTMLSelectElement).value = ''
