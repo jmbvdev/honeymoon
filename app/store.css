@@ -110,3 +110,4 @@ body:has(.cart-drawer[open]) { overflow: hidden }
 .garment-measurements table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .85rem }
 .garment-measurements :is(th, td) { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line) }
 .selected-size { background: var(--sand) }
+.tools button.bag { min-width: 44px; padding-inline: 8px; border: 0 }

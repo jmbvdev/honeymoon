@@ -73,7 +73,15 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
     <Cart.Provider value={{ lines, dispatch, ready, es, showCart }}>
       {offline && <div role="status">{es ? 'No se ha podido guardar el carrito. Se vaciará al recargar la página.' : 'Cart storage unavailable. Your items will reset on reload.'}</div>}
       {children}
-      <dialog ref={drawer} className="cart-drawer" aria-labelledby="drawer-title">
+      <dialog ref={drawer} className="cart-drawer" aria-labelledby="drawer-title"
+        onClick={event => {
+          if (event.target !== event.currentTarget) return
+          const bounds = event.currentTarget.getBoundingClientRect()
+          if (event.clientX < bounds.left || event.clientX > bounds.right ||
+              event.clientY < bounds.top || event.clientY > bounds.bottom) {
+            event.currentTarget.close()
+          }
+        }}>
         <div className="drawer-heading">
           <h2 id="drawer-title">{es ? 'Tu bolsa' : 'Your bag'}</h2>
           <button type="button" className="plain-action" onClick={() => drawer.current?.close()}>{es ? 'Cerrar' : 'Close'}</button>
@@ -110,13 +118,13 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
 }
 
 export function CartLink() {
-  const { lines, es } = useCart()
+  const { lines, es, showCart } = useCart()
   return (
-    <Link href="/cart" className="bag">
+    <button type="button" className="bag" aria-haspopup="dialog" onClick={showCart}>
       <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <path d="M3 7h14l2 14H1L3 7ZM6 10V5a4 4 0 0 1 8 0v5" />
       </svg>
       <span>{es ? 'Carrito' : 'Cart'}</span> ({lines.reduce((n, l) => n + l.quantity, 0)})
-    </Link>
+    </button>
   )
 }
