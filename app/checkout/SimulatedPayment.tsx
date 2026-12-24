@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { DemoCardFields, emptyCard, sampleCard, validateCard, type CardErrors } from './DemoCardFields'
 import { StripeButton } from './StripeButton'
 
 const methods = ['Visa', 'Apple Pay', 'PayPal'] as const
@@ -32,6 +33,9 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
   onComplete: (method: Method) => void
 }) {
   const [method, select] = useState<Method>('Visa')
+  const [card, setCard] = useState(emptyCard)
+  const [errors, setErrors] = useState<CardErrors>({})
+  const [submitted, setSubmitted] = useState(false)
   const approval = useRef<HTMLDialogElement>(null)
   const authorization = {
     Visa: es ? 'Autorizar con Visa' : 'Authorize with Visa',
@@ -43,20 +47,45 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">{es ? 'Pago' : 'Payment'}</h2>
       <p>{es ? 'Modo de prueba. No se realizará ningún cobro.' : 'Test mode. You won’t be charged.'}</p>
-      <form onSubmit={event => {
+      <form noValidate onSubmit={event => {
         event.preventDefault()
+        if (method === 'Visa') {
+          const nextErrors = validateCard(card, es)
+          setSubmitted(true)
+          setErrors(nextErrors)
+          const first = Object.keys(nextErrors)[0]
+          if (first) {
+            event.currentTarget.querySelector<HTMLInputElement>('#demo-card-' + first)?.focus()
+            return
+          }
+        }
         approval.current?.showModal()
       }}>
         <fieldset className="payment-methods">
           <legend className="visually-hidden">{es ? 'Método de pago' : 'Payment method'}</legend>
           {methods.map(name => (
             <label key={name}>
-              <input type="radio" name="payment-method" checked={method === name} onChange={() => select(name)} />
+              <input type="radio" name="payment-method" checked={method === name} onChange={() => {
+                select(name)
+                setCard(emptyCard)
+                setErrors({})
+                setSubmitted(false)
+              }} />
               <PaymentMark method={name} />
               <span>{name}</span>
             </label>
           ))}
         </fieldset>
+        {method === 'Visa' && (
+          <DemoCardFields es={es} card={card} errors={errors} onChange={(field, value) => {
+            const next = { ...card, [field]: value }
+            setCard(next)
+            if (submitted) setErrors(validateCard(next, es))
+          }} onFill={() => {
+            setCard(sampleCard())
+            setErrors({})
+          }} />
+        )}
         <button className="action" type="submit">{es ? 'Revisar pago' : 'Review payment'} <span>{total}</span></button>
       </form>
       <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title" onClick={event => {
