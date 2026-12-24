@@ -280,3 +280,8 @@ body:has(.order-detail[open]) { overflow: hidden }
   .receipt-details > .receipt-reference { display: grid; gap: 4px }
   .receipt-details > .receipt-reference dd { font-size: .85rem; text-align: left }
 }
+.payment-test-options { margin: 0 0 16px; color: var(--wine); font-size: .88rem }
+.payment-test-options summary { cursor: pointer; min-height: 44px; padding: 10px 0 }
+.payment-test-options label { display: flex; align-items: center; gap: 8px; min-height: 44px }
+.payment-test-options input { accent-color: var(--wine) }
+.payment-error { color: var(--wine); background: #fae9e9; margin: 0 0 14px; padding: 10px 12px }

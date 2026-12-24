@@ -21,7 +21,7 @@ export function NavigationMenu({ label, displayLabel, mobile = false, children }
           event.currentTarget.open = false
         }
       }}>
-      <summary aria-label={label}>{mobile ? <span className="hamburger" aria-hidden /> : <>{displayLabel} <span aria-hidden className="menu-chevron" /></>}</summary>
+      <summary aria-label={displayLabel ? displayLabel + ' · ' + label : label}>{mobile ? <span className="hamburger" aria-hidden /> : <>{displayLabel} <span aria-hidden className="menu-chevron" /></>}</summary>
       <div className="header-menu-panel">{children}</div>
     </details>
   )
