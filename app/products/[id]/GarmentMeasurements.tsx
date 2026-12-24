@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useDismissibleDetails } from '../../useDismissibleDetails'
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 const measurements: Record<string, number[][]> = {
@@ -11,6 +12,7 @@ const measurements: Record<string, number[][]> = {
 }
 
 export function GarmentMeasurements({ id, variant, es }: { id: string; variant: string; es: boolean }) {
+  const details = useDismissibleDetails()
   const [unit, setUnit] = useState<'cm' | 'in'>('cm')
   const rows = measurements[id]
   if (!rows) return null
@@ -27,7 +29,7 @@ export function GarmentMeasurements({ id, variant, es }: { id: string; variant: 
           <div key={label}><dt>{label}</dt><dd>{format(chosen[index])} {unit}</dd></div>
         ))}
       </dl>
-      <details>
+      <details {...details}>
         <summary>{es ? 'Guía de tallas' : 'Size guide'}</summary>
         <p>{es ? 'Medidas de la prenda en plano. Compáralas con una que te quede bien.' : 'Measured with the garment laid flat. Compare with one you already wear.'}</p>
         <label>{es ? 'Unidad' : 'Unit'} <select value={unit} onChange={event => setUnit(event.target.value === 'in' ? 'in' : 'cm')}>

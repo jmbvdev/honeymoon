@@ -198,3 +198,19 @@ test('a checkout return without verified payment cannot confirm an order', async
   await page.getByRole('link', { name: 'Back to checkout' }).click()
   await expect(page).toHaveURL(/\/checkout$/)
 })
+
+test('the hero links to its source and disclosures close on outside press', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Built with love by jmbv.dev')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'View repository on GitHub' })).toHaveAttribute('href', 'https://github.com/jmbvdev/honeymoon')
+  await openOptions(page)
+  await page.mouse.click(page.viewportSize()!.width - 5, 120)
+  await expect(page.locator('.header-menu:visible')).not.toHaveAttribute('open', '')
+
+  await page.goto('/products/flamingo-tee')
+  const guide = page.getByText('Size guide', { exact: true })
+  await guide.click()
+  await expect(page.getByRole('combobox', { name: 'Unit' })).toBeVisible()
+  await page.getByRole('heading', { name: 'Flamingo Tee' }).click()
+  await expect(page.getByRole('combobox', { name: 'Unit' })).toBeHidden()
+})
