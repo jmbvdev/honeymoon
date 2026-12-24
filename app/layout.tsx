@@ -4,6 +4,7 @@ import '@fontsource/bodoni-moda/latin-500.css'
 import '@fontsource/bodoni-moda/latin-500-italic.css'
 import './globals.css'
 import './store.css'
+import { CartProvider, CartLink } from './CartProvider'
 import Link from 'next/link'
 
 export const metadata = {
@@ -15,13 +16,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+      <CartProvider>
         <a className="skip" href="#main">Skip to content</a>
         <header>
           <nav aria-label="Main"><Link href="/shop">Shop</Link></nav>
           <Link className="brand" href="/">Honeymoon</Link>
+          <CartLink />
         </header>
         <main id="main">{children}</main>
         <footer>Honeymoon · Independent, unofficial fan project. Demo store only.</footer>
+      </CartProvider>
       </body>
     </html>
   )
