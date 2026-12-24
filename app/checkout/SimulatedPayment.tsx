@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { DemoCardFields, emptyCard, sampleCard, validateCard, type CardErrors } from './DemoCardFields'
+import { useEffect, useRef, useState } from 'react'
+import { DemoCardFields, emptyCard, sampleCard, validateCard, type CardErrors, type DemoCard } from './DemoCardFields'
 import { StripeButton } from './StripeButton'
 
 const methods = ['Visa', 'Apple Pay', 'PayPal'] as const
@@ -34,9 +34,32 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
 }) {
   const [method, select] = useState<Method>('Visa')
   const [card, setCard] = useState(emptyCard)
-  const [errors, setErrors] = useState<CardErrors>({})
+  const [edited, setEdited] = useState<Partial<Record<keyof DemoCard, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [processing, setProcessing] = useState(false)
   const approval = useRef<HTMLDialogElement>(null)
+  const pendingPayment = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (pendingPayment.current !== null) clearTimeout(pendingPayment.current)
+  }, [])
+
+  const validation = validateCard(card, es)
+  const errors: CardErrors = {}
+  for (const field of Object.keys(validation) as (keyof DemoCard)[]) {
+    if (submitted || edited[field]) errors[field] = validation[field]
+  }
+
+  function confirmPayment() {
+    if (pendingPayment.current !== null) return
+    setProcessing(true)
+    pendingPayment.current = setTimeout(() => {
+      pendingPayment.current = null
+      approval.current?.close()
+      setProcessing(false)
+      onComplete(method)
+    }, 850)
+  }
   const authorization = {
     Visa: es ? 'Autorizar con Visa' : 'Authorize with Visa',
     'Apple Pay': es ? 'Confirmar con Apple Pay' : 'Confirm with Apple Pay',
@@ -50,10 +73,8 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
       <form noValidate onSubmit={event => {
         event.preventDefault()
         if (method === 'Visa') {
-          const nextErrors = validateCard(card, es)
           setSubmitted(true)
-          setErrors(nextErrors)
-          const first = Object.keys(nextErrors)[0]
+          const first = Object.keys(validation)[0]
           if (first) {
             event.currentTarget.querySelector<HTMLInputElement>('#demo-card-' + first)?.focus()
             return
@@ -68,7 +89,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
               <input type="radio" name="payment-method" checked={method === name} onChange={() => {
                 select(name)
                 setCard(emptyCard)
-                setErrors({})
+                setEdited({})
                 setSubmitted(false)
               }} />
               <PaymentMark method={name} />
@@ -78,18 +99,16 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
         </fieldset>
         {method === 'Visa' && (
           <DemoCardFields es={es} card={card} errors={errors} onChange={(field, value) => {
-            const next = { ...card, [field]: value }
-            setCard(next)
-            if (submitted) setErrors(validateCard(next, es))
-          }} onFill={() => {
-            setCard(sampleCard())
-            setErrors({})
-          }} />
+            setCard(previous => ({ ...previous, [field]: value }))
+            setEdited(previous => ({ ...previous, [field]: true }))
+          }} onFill={() => setCard(sampleCard())} />
         )}
         <button className="action" type="submit">{es ? 'Revisar pago' : 'Review payment'} <span>{total}</span></button>
       </form>
-      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title" onClick={event => {
-        if (event.target !== event.currentTarget) return
+      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title"
+        onCancel={event => { if (pendingPayment.current !== null) event.preventDefault() }}
+        onClick={event => {
+        if (pendingPayment.current !== null || event.target !== event.currentTarget) return
         const rect = event.currentTarget.getBoundingClientRect()
         if (event.clientX < rect.left || event.clientX > rect.right ||
             event.clientY < rect.top || event.clientY > rect.bottom) approval.current?.close()
@@ -100,11 +119,12 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
           <div><dt>{es ? 'Comercio' : 'Merchant'}</dt><dd>Honeymoon</dd></div>
           <div><dt>Total</dt><dd>{total}</dd></div>
         </dl>
-        <button className="action" type="button" onClick={() => {
-          approval.current?.close()
-          onComplete(method)
-        }}>{es ? 'Confirmar pedido' : 'Confirm order'}</button>
-        <button className="plain-action" type="button" onClick={() => approval.current?.close()}>{es ? 'Cancelar' : 'Cancel'}</button>
+        <span className="visually-hidden" role="status">{processing && (es ? 'Procesando pago de prueba' : 'Processing test payment')}</span>
+        <button className="action" type="button" disabled={processing} onClick={confirmPayment}>
+          {processing && <span className="payment-spinner" aria-hidden="true" />}
+          {processing ? (es ? 'Procesando…' : 'Processing…') : (es ? 'Confirmar pedido' : 'Confirm order')}
+        </button>
+        <button className="plain-action" type="button" disabled={processing} onClick={() => approval.current?.close()}>{es ? 'Cancelar' : 'Cancel'}</button>
       </dialog>
       {stripeEnabled && <div className="payment-stripe">
         <p>{es ? 'También puedes probar el checkout alojado de Stripe.' : 'You can also try Stripe’s hosted test checkout.'}</p>

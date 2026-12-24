@@ -14,6 +14,13 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (!lines.length) return (
     <div role="status">
+      {complete && (
+        <span className="order-success-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+        </span>
+      )}
       <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
       {complete && (
         <dl className="order-receipt">

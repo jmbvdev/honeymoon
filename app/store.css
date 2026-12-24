@@ -213,3 +213,12 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 .demo-card-field input { border: 1px solid var(--line); border-radius: 0; background: var(--paper); width: 100%; min-width: 0; min-height: 44px; padding: 8px; font: inherit; font-size: 1rem; color: var(--ink) }
 .demo-card-field input[aria-invalid=true] { border-color: var(--wine) }
 .card-error { color: var(--wine) }
+.payment-approval .payment-spinner {
+  display: inline-block; flex: 0 0 1em; width: 1em; height: 1em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: payment-spin .65s linear infinite;
+}
+.payment-approval .action:disabled { opacity: 1; cursor: wait }
+@keyframes payment-spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .payment-spinner { animation: none } }
+.order-success-mark { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; color: #28523a; background: #e5eee4 }
