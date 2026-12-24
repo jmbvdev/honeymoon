@@ -28,7 +28,7 @@ export function Order({ checkout = false }) {
           const change = (delta: number) => dispatch({ id, variant, quantity: delta })
           return (
             <li key={id + variant}>
-              <Image src={'/' + id + '.png'} width={120} height={120} alt="" />
+              <Image src={item.image} width={120} height={120} alt="" />
               <div>
                 <Link href={'/products/' + id}>{item.name}</Link>
                 <div>{variant} · ${item.price} each</div>

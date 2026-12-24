@@ -1,3 +1,4 @@
+import coast from './images/coast.png'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Grid } from './Grid'
@@ -7,7 +8,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <Image src="/coast.png" fill preload sizes="100vw" alt="Cherry red convertible above the Pacific at sunset" />
+        <Image src={coast} fill preload sizes="100vw" alt="Cherry red sunhat, white sunglasses and roses in a convertible by the Pacific" />
         <div>
           <h1>Pacific Drive</h1>
           <Link className="action" href="/shop/pacific">Shop the collection <span aria-hidden>→</span></Link>

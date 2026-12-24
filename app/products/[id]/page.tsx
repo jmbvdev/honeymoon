@@ -21,7 +21,7 @@ export default async function Detail({ params }: Props) {
   if (!item) notFound()
   return (
     <article className="section split">
-      <Image src={'/' + id + '.png'} alt={item.alt} width={627} height={627}
+      <Image src={item.image} alt={item.alt} width={627} height={627}
         sizes="(min-width: 760px) 46vw, 92vw" />
       <div>
         <Link href={'/shop/' + item.collection}>← {collections[item.collection]}</Link>
