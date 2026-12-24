@@ -24,8 +24,6 @@ To enable the hosted payment screen, add a Stripe sandbox key to `.env.local` as
 
 Place a sample order using [Stripe test card details](https://docs.stripe.com/testing). The server validates the product, variant and quantity and calculates the amount from the catalog. The return page checks the session status with Stripe before showing a confirmation. This demo has no order fulfilment. The checkout also includes a local simulation for Visa, Apple Pay and PayPal. It uses no real payment details and works without a Stripe key.
 
-## Share a demo receipt
+## Demo order history
 
-The confirmation URL includes the order reference. The server stores its product and total snapshot in `.honeymoon-receipts/` by default. Keep that folder on a persistent volume, or set `HONEYMOON_RECEIPTS_DIR` to a persistent directory. Use the same storage for any instances serving those links. Card details stay in the demo form and are never part of a receipt.
-
-To open a confirmation on another device, use the same path and query string on a shop address that device can reach. The loopback address `127.0.0.1` only works on the computer running the store. A hosted store or a local server reachable on your private network can serve the same receipt to a phone.
+New simulated orders are stored in the browser. The Orders page can search by number or product, reopen a receipt, and add its available variants back to the cart. Card fields are never part of the stored data. Use the same browser and site address to revisit a local receipt. Existing server receipts remain readable on installations that have their original receipt directory.

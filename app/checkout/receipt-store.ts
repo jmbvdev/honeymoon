@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { receiptNumber, type Receipt } from './receipt'
 
@@ -16,10 +16,4 @@ export async function findReceipt(number: string) {
     if (isMissing(error)) return null
     throw error
   }
-}
-
-export async function saveReceipt(receipt: Receipt) {
-  if (!receiptNumber.test(receipt.number)) throw new Error('Invalid receipt reference')
-  await mkdir(directory, { recursive: true })
-  await writeFile(join(directory, receipt.number + '.json'), JSON.stringify(receipt), { flag: 'wx' })
 }

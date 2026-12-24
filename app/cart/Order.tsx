@@ -6,46 +6,12 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
-import { createDemoOrder, recoverDemoOrder } from '../checkout/demo-order'
-import { receiptNumber, type Receipt } from '../checkout/receipt'
+import type { Receipt } from '../checkout/receipt'
+import { parseReceipt, readLocalReceipt, saveLocalReceipt, subscribeToReceipts } from '../checkout/local-receipts'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
 import { useCart } from '../CartProvider'
 
-const subscribe = () => () => {}
 const noLocalReceipt = () => null
-const receiptKey = (number: string) => 'honeymoon.receipt.v1.' + number
-
-function savedReceipt(number?: string) {
-  if (!number || !receiptNumber.test(number)) return null
-  const key = receiptKey(number)
-  try {
-    const persisted = localStorage.getItem(key)
-    if (persisted !== null) return persisted
-  } catch {
-    // Older receipts can still be available in the original tab.
-  }
-  try {
-    return sessionStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function parseReceipt(raw: string | null, number?: string): Receipt | null {
-  if (!raw) return null
-  try {
-    const receipt: Receipt = JSON.parse(raw)
-    if (receipt?.number === number && typeof receipt.method === 'string' && typeof receipt.total === 'string' &&
-        Array.isArray(receipt.items) && receipt.items.length > 0 && receipt.items.every(item =>
-          item && typeof item.id === 'string' && typeof item.variant === 'string' &&
-          typeof item.name === 'string' && typeof item.option === 'string' && typeof item.subtotal === 'string' &&
-          typeof item.isSize === 'boolean' && Number.isSafeInteger(item.quantity) && item.quantity > 0
-        )) return receipt
-  } catch {
-    // Invalid browser data should leave the checkout usable.
-  }
-  return null
-}
 
 export function Order({ checkout = false, stripeEnabled = false, canceled = false, orderNumber, serverReceipt }: {
   checkout?: boolean
@@ -54,26 +20,21 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   orderNumber?: string
   serverReceipt?: Receipt | null
 }) {
-  const { lines, dispatch, ready, es, currency } = useCart()
+  const { lines, dispatch, ready, es, currency, showCart } = useCart()
   const router = useRouter()
   const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null)
-  const rawReceipt = useSyncExternalStore(subscribe, () => savedReceipt(orderNumber), noLocalReceipt)
+  const rawReceipt = useSyncExternalStore(subscribeToReceipts, () => readLocalReceipt(orderNumber), noLocalReceipt)
   useEffect(() => {
-    if (serverReceipt || !orderNumber) return
-    const legacy = parseReceipt(rawReceipt, orderNumber)
-    if (!legacy) return
-    let active = true
-    void recoverDemoOrder(legacy).then(recovered => {
-      if (active && recovered) router.refresh()
-    }).catch(() => {
-      // The old receipt remains visible in the original browser.
-    })
-    return () => { active = false }
-  }, [orderNumber, rawReceipt, router, serverReceipt])
+    if (serverReceipt && !rawReceipt) saveLocalReceipt(serverReceipt)
+  }, [rawReceipt, serverReceipt])
 
   const complete = serverReceipt ?? (orderNumber
     ? parseReceipt(rawReceipt, orderNumber)
     : (checkout && !lines.length ? currentReceipt : null))
+
+  const repeatable = complete?.items.filter(line => products.some(item =>
+    item.id === line.id && item.variants.includes(line.variant) && item.unavailable !== line.variant
+  )) ?? []
 
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (complete || !lines.length) return (
@@ -112,7 +73,16 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
         </section>
       )}
       <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
-      <Link className="action" href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
+      <div className="receipt-actions">
+        {repeatable.length > 0 && (
+          <button type="button" className="action" onClick={() => {
+            dispatch({ add: repeatable.map(({ id, variant, quantity }) => ({ id, variant, quantity })) })
+            showCart()
+          }}>{es ? 'Volver a añadir al carrito' : 'Add to cart again'}</button>
+        )}
+        {complete && <Link className="plain-action" href="/orders">{es ? 'Tus pedidos' : 'Your orders'}</Link>}
+        <Link className={complete ? 'plain-action' : 'action'} href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
+      </div>
     </div>
   )
   const items = lines.map(line => ({ ...line, item: localize(products.find(p => p.id === line.id)!, es) }))
@@ -156,11 +126,23 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
         </section>
         {checkout && (
           <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={async method => {
-            const receipt = await createDemoOrder(method, lines)
-            if (!receipt) return false
+            const reference = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+              byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
+            const receipt = {
+              number: 'HM-' + reference,
+              method,
+              placedAt: new Date().toISOString(),
+              total: price(total),
+              items: items.map(({ id, variant, quantity, item }) => ({
+                id, variant, quantity, name: item.name, option: variantLabel(variant, es),
+                isSize: item.category === 'clothing',
+                subtotal: price(quantity * unitPrice(item.price, currency)),
+              })),
+            }
+            const saved = saveLocalReceipt(receipt)
             setCurrentReceipt(receipt)
             dispatch({ clear: true })
-            router.replace('/checkout?order=' + receipt.number)
+            if (saved) router.replace('/checkout?order=' + receipt.number)
             return true
           }} />
         )}

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import portrait from '../images/portrait.jpg'
+import { ContactLinks } from './ContactLinks'
 import { isSpanish } from '../language'
 
 export async function generateMetadata() {
@@ -28,6 +29,7 @@ export default async function About() {
           </>
         )}
         <small>{es ? 'Honeymoon es un proyecto independiente y no oficial. Todos los productos y pedidos son ficticios.' : 'Honeymoon is an independent, unofficial fan project. All products and orders are fictional.'}</small>
+        <ContactLinks es={es} />
         <Link href="/shop">{es ? 'Ver las colecciones' : 'Browse the collections'} →</Link>
       </div>
       <Image src={portrait} sizes="(min-width: 760px) 44vw, 92vw"

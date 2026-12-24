@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { formatMoney, unitPrice, type Currency } from './money'
 import { localize, products, variantLabel } from './catalog'
 
 const storageKey = 'honeymoon.cart.v1'
 type Line = { id: string; variant: string; quantity: number }
-type Change = { clear: true } | Line
+type Change = { clear: true } | { add: Line[] } | Line
 
 function valid(line: Line) {
   const item = products.find(p => p.id === line?.id)
@@ -19,6 +19,7 @@ function valid(line: Line) {
 function update(lines: Line[], action: Change): Line[] {
 
   if ('clear' in action) return []
+  if ('add' in action) return action.add.reduce((cart, line) => valid(line) ? update(cart, line) : cart, lines)
   const current = lines.find(l => l.id === action.id && l.variant === action.variant)
   if (!current) return valid(action) ? [...lines, action] : lines
   if (!action.quantity) return lines.filter(l => l !== current)
@@ -122,8 +123,21 @@ export function CartProvider({ children, es, currency }: { children: React.React
 
 export function CartLink() {
   const { lines, es, showCart } = useCart()
+  const button = useRef<HTMLButtonElement>(null)
+  const [floating, setFloating] = useState(false)
+
+  useEffect(() => {
+    const header = button.current?.closest('header')
+    if (!header) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setFloating(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0)
+    })
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <button type="button" className="bag" aria-haspopup="dialog" onClick={showCart}>
+    <button ref={button} type="button" className="bag" data-floating={floating} aria-haspopup="dialog" onClick={showCart}>
       <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <path d="M3 7h14l2 14H1L3 7ZM6 10V5a4 4 0 0 1 8 0v5" />
       </svg>

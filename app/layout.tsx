@@ -5,6 +5,7 @@ import '@fontsource/bodoni-moda/latin-500-italic.css'
 import './globals.css'
 import './store.css'
 import Link from 'next/link'
+import { author } from './author'
 import { CartProvider, CartLink } from './CartProvider'
 import { changeCurrency, changeLanguage, isSpanish, preferredCurrency } from './language'
 import { NavigationMenu } from './NavigationMenu'
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <>
       <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
       <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
+      <Link href="/orders">{es ? 'Pedidos' : 'Orders'}</Link>
     </>
   )
   const settings = (
@@ -66,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </header>
           <main id="main">{children}</main>
-          <footer>Honeymoon · {es ? 'Proyecto independiente y no oficial. Tienda de demostración.' : 'Independent, unofficial fan project. Demo store only.'}<small className="author-credit">{es ? 'Diseño y desarrollo de' : 'Designed and built by'} <Link href="/about">Juan Manuel Blanco</Link></small></footer>
+          <footer>Honeymoon · {es ? 'Proyecto independiente y no oficial. Tienda de demostración.' : 'Independent, unofficial fan project. Demo store only.'}<small className="author-credit">{es ? 'Diseño y desarrollo de' : 'Designed and built by'} <a href={author.github}>{author.name}</a></small></footer>
         </CartProvider>
       </body>
     </html>

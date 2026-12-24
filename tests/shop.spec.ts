@@ -8,7 +8,7 @@ async function openOptions(page: Page, es = false) {
   await expect(panel.getByRole('group', { name: es ? 'Moneda' : 'Currency' })).toBeVisible()
 }
 
-test('browse, select a size and place a demo order by keyboard', async ({ page, browser }) => {
+test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
   const link = (name: string) => page.getByRole('link', { name })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
@@ -64,24 +64,28 @@ test('browse, select a size and place a demo order by keyboard', async ({ page, 
   await page.goto('/cart')
   await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible()
   await expect(page.locator('.order-receipt')).toHaveCount(0)
+  const context = page.context()
   await page.close()
-  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 } })
-  try {
-    const reopened = await context.newPage()
-    await reopened.goto(confirmation)
-    const reopenedReceipt = reopened.getByRole('region', { name: 'Resumen del pedido' })
-    await expect(reopenedReceipt.getByText(orderNumber, { exact: true })).toBeVisible()
-    await expect(reopenedReceipt).toContainText('Honeymoon Tee')
-    await expect(reopenedReceipt).toContainText('Talla M')
-    await expect(reopenedReceipt).toContainText('Cantidad 2')
-    await expect(reopenedReceipt).toContainText('Heart Sunglasses')
-    await expect(reopenedReceipt).toContainText('Cantidad 1')
-    await expect(reopenedReceipt.getByText('$112.20', { exact: true })).toBeVisible()
-    await expect(reopened.locator('.order-success-mark')).toBeVisible()
-    await expect(reopened.getByRole('button', { name: 'Carrito (0)' })).toBeVisible()
-  } finally {
-    await context.close()
-  }
+  const reopened = await context.newPage()
+  await reopened.goto('/orders')
+  await reopened.getByRole('searchbox', { name: 'Search orders' }).fill('No result')
+  await expect(reopened.getByText('No orders match that search.')).toBeVisible()
+  await reopened.getByRole('searchbox', { name: 'Search orders' }).fill('Honeymoon Tee')
+  await reopened.getByRole('link', { name: 'View receipt for ' + orderNumber }).click()
+  await expect(reopened).toHaveURL(confirmation)
+  const reopenedReceipt = reopened.getByRole('region', { name: 'Order summary' })
+  await expect(reopenedReceipt.getByText(orderNumber, { exact: true })).toBeVisible()
+  await expect(reopenedReceipt).toContainText('Size M')
+  await expect(reopenedReceipt).toContainText('Quantity 2')
+  await expect(reopenedReceipt).toContainText('Quantity 1')
+  await expect(reopenedReceipt.getByText('$112.20', { exact: true })).toBeVisible()
+  await expect(reopened.getByRole('button', { name: 'Cart (0)' })).toBeVisible()
+  await reopened.getByRole('button', { name: 'Add to cart again' }).click()
+  const bag = reopened.getByRole('dialog', { name: 'Your bag' })
+  await expect(bag).toContainText('Honeymoon Tee')
+  await expect(bag).toContainText('Heart Sunglasses')
+  await expect(bag).toContainText('Quantity 2')
+  await expect(bag).toContainText('$112.20')
 })
 
 test('navigate to the fan story and browse the clothing section', async ({ page }) => {
@@ -92,6 +96,11 @@ test('navigate to the fan story and browse the clothing section', async ({ page 
   if (await menu.isVisible()) await menu.press('Enter')
   await page.getByRole('link', { name: 'About' }).press('Enter')
   await expect(page.getByRole('heading', { name: 'Why I Built Honeymoon' })).toBeVisible()
+  const contact = page.getByRole('navigation', { name: 'Contact' })
+  await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jmbv-dev')
+  await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/jmbvdev')
+  await expect(contact.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:jmbv.dev@gmail.com')
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Juan Manuel Blanco' })).toHaveAttribute('href', 'https://github.com/jmbvdev')
   await page.getByText('Browse the collections').click()
   await expect(page.locator('.grid a')).toHaveCount(15)
   await expect(page.getByRole('searchbox')).toBeVisible()
@@ -311,4 +320,22 @@ test('checkout simulates each payment method without collecting real details', a
     await expect(page.locator('.order-receipt')).toContainText(method)
     await expect(page.locator('.order-receipt')).toContainText('$28.60')
   }
+})
+
+test('the cart stays available while browsing the catalog', async ({ page }, info) => {
+  await page.goto('/shop')
+  const header = page.getByRole('banner')
+  const cart = page.getByRole('button', { name: 'Cart (0)' })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  if (info.project.name === 'mobile') {
+    await expect(header).toBeInViewport()
+    await expect(header).toHaveCSS('position', 'sticky')
+  } else {
+    await expect(header).not.toBeInViewport()
+    await expect(cart).toHaveCSS('position', 'fixed')
+  }
+  await expect(cart).toBeInViewport()
+  await cart.click()
+  await expect(page.getByRole('dialog', { name: 'Your bag' })).toBeVisible()
+  await expect(page).toHaveURL(/\/shop$/)
 })

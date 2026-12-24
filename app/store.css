@@ -234,3 +234,32 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 .order-confirmation-heading h1 { font-size: clamp(32px, 5vw, 56px) }
 .order-confirmation-heading .order-success-mark { flex: 0 0 48px; margin: 0 }
 .order-confirmation .order-receipt { max-width: none }
+.account-page { max-width: 1000px; margin: auto }
+.account-empty { margin-top: 24px; padding: 24px 0; border-top: 1px solid var(--line) }
+.account-empty .action { margin-top: 18px }
+.order-search { display: grid; gap: 8px; max-width: 360px; margin: 20px 0 }
+.order-search input { font: inherit; min-height: 44px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px 12px }
+.order-history { padding: 0; list-style: none }
+.order-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 20px 0; border-block-start: 1px solid var(--line) }
+.order-history li > div { display: grid; align-content: start; gap: 6px }
+.order-history li > div:last-child { text-align: right }
+.order-history li time { font-size: .85rem }
+.order-history li strong { overflow-wrap: anywhere }
+.order-history li p { margin: 0 }
+.receipt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+@media (max-width: 1024px) {
+  html { scroll-padding-top: 85px }
+  body > header { position: sticky; top: 0; z-index: 3; background: var(--paper); flex-shrink: 0 }
+  .mobile-menu .header-menu-panel { max-height: calc(100dvh - 90px); overflow-y: auto }
+}
+@media (min-width: 1025px) {
+  .tools button.bag[data-floating=true] {
+    position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
+    min-height: 52px; padding: 10px 16px; gap: 8px; background: var(--wine); color: var(--paper);
+    box-shadow: 0 4px 18px #351e2140;
+  }
+  .tools button.bag[data-floating=true]:hover { background: #49101d }
+}
+.story-contact { display: flex; flex-wrap: wrap; gap: 8px 18px; border-block-start: 1px solid var(--line); padding-block: 8px; margin-bottom: 12px }
+.story-contact a { display: inline-flex; align-items: center; gap: 7px; color: var(--wine); min-height: 44px; text-decoration: none }
+.story-contact a:hover { text-decoration: underline }
