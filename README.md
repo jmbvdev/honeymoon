@@ -16,4 +16,4 @@ The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. Hone
 
 Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The coastal scene, six gallery photographs and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
-The creator’s portrait is pending. Replace the marked placeholder in `app/about/page.tsx` when the photo is available.
+The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. The header switch saves the chosen language in a cookie for one year. Cart item identifiers are shared across languages.

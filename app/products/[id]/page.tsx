@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { collections, products } from '../../catalog'
+import { isSpanish } from '../../language'
+import { collections, products, localize } from '../../catalog'
 import { Options } from './Options'
 
 type Props = { params: Promise<{ id: string }> }
@@ -12,13 +13,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params
-  return { title: products.find(p => p.id === id)?.name }
+  const item = products.find(p => p.id === id)
+  return { title: item && localize(item, await isSpanish()).name }
 }
 
 export default async function Detail({ params }: Props) {
   const { id } = await params
-  const item = products.find(p => p.id === id)
-  if (!item) notFound()
+  const product = products.find(p => p.id === id)
+  if (!product) notFound()
+  const item = localize(product, await isSpanish())
   return (
     <article className="section split">
       <Image src={item.image} alt={item.alt} width={627} height={627}

@@ -6,28 +6,41 @@ import './globals.css'
 import './store.css'
 import Link from 'next/link'
 import { CartProvider, CartLink } from './CartProvider'
+import { changeLanguage, isSpanish } from './language'
 
-export const metadata = {
-  title: { default: 'Honeymoon', template: '%s · Honeymoon' },
-  description: 'A fictional collector’s shop inspired by Lana Del Rey. An unofficial fan project.',
+export async function generateMetadata() {
+  return {
+    title: { default: 'Honeymoon', template: '%s · Honeymoon' },
+    description: await isSpanish()
+      ? 'Tienda ficticia de coleccionismo inspirada en Lana Del Rey. Proyecto no oficial.'
+      : 'A fictional collector’s shop inspired by Lana Del Rey. An unofficial fan project.',
+  }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const es = await isSpanish()
   return (
-    <html lang="en">
+    <html lang={es ? 'es' : 'en'}>
       <body>
-        <CartProvider>
-          <a className="skip" href="#main">Skip to content</a>
+        <CartProvider es={es}>
+          <a className="skip" href="#main">{es ? 'Saltar al contenido' : 'Skip to content'}</a>
           <header>
-            <nav aria-label="Main">
-              <Link href="/shop">Shop</Link>
-              <Link href="/about">About</Link>
+            <nav aria-label={es ? 'Principal' : 'Main'}>
+              <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
+              <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
             </nav>
             <Link className="brand" href="/">Honeymoon</Link>
-            <CartLink />
+            <div className="tools">
+              <form action={changeLanguage}>
+                <button lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
+                  {es ? 'EN' : 'ES'}
+                </button>
+              </form>
+              <CartLink />
+            </div>
           </header>
           <main id="main">{children}</main>
-          <footer>Honeymoon · Independent, unofficial fan project. Demo store only.</footer>
+          <footer>Honeymoon · {es ? 'Proyecto independiente y no oficial. Tienda de demostración.' : 'Independent, unofficial fan project. Demo store only.'}</footer>
         </CartProvider>
       </body>
     </html>

@@ -27,6 +27,7 @@ const Cart = createContext<{
   lines: Line[]
   dispatch: React.Dispatch<Change>
   ready: boolean
+  es: boolean
 } | null>(null)
 
 export function useCart() {
@@ -48,7 +49,7 @@ function readCart(): { lines: Line[]; offline: boolean } {
   }
 }
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children, es }: { children: React.ReactNode; es: boolean }) {
   const ready = useSyncExternalStore(subscribe, client, server)
   const [cart, setCart] = useState(() => typeof window === 'undefined'
     ? { lines: [], offline: false } : readCart())
@@ -65,21 +66,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }
   return (
-    <Cart.Provider value={{ lines, dispatch, ready }}>
-      {offline && <div role="status">Cart storage unavailable. Your items will reset on reload.</div>}
+    <Cart.Provider value={{ lines, dispatch, ready, es }}>
+      {offline && <div role="status">{es ? 'No se ha podido guardar el carrito. Se vaciará al recargar la página.' : 'Cart storage unavailable. Your items will reset on reload.'}</div>}
       {children}
     </Cart.Provider>
   )
 }
 
 export function CartLink() {
-  const { lines } = useCart()
+  const { lines, es } = useCart()
   return (
     <Link href="/cart" className="bag">
       <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <path d="M3 7h14l2 14H1L3 7ZM6 10V5a4 4 0 0 1 8 0v5" />
       </svg>
-      <span>Cart</span> ({lines.reduce((n, l) => n + l.quantity, 0)})
+      <span>{es ? 'Carrito' : 'Cart'}</span> ({lines.reduce((n, l) => n + l.quantity, 0)})
     </Link>
   )
 }

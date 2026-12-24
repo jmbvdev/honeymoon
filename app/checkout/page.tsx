@@ -1,6 +1,10 @@
 import { Order } from '../cart/Order'
 
-export const metadata = { title: 'Demo checkout' }
+import { isSpanish } from '../language'
+
+export async function generateMetadata() {
+  return { title: await isSpanish() ? 'Pedido de prueba' : 'Demo checkout' }
+}
 
 export default function Page() {
   return <section className="section order"><Order checkout /></section>
