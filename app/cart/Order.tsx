@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
@@ -30,8 +30,15 @@ const receiptKey = (number: string) => 'honeymoon.receipt.v1.' + number
 
 function savedReceipt(number?: string) {
   if (!number || !/^HM-[A-F0-9]{12}$/.test(number)) return null
+  const key = receiptKey(number)
   try {
-    return sessionStorage.getItem(receiptKey(number))
+    const persisted = localStorage.getItem(key)
+    if (persisted !== null) return persisted
+  } catch {
+    // Older receipts can still be available in the original tab.
+  }
+  try {
+    return sessionStorage.getItem(key)
   } catch {
     return null
   }
@@ -63,6 +70,19 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   const router = useRouter()
   const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null)
   const rawReceipt = useSyncExternalStore(subscribe, () => savedReceipt(orderNumber), serverReceipt)
+  useEffect(() => {
+    if (!orderNumber || !rawReceipt || !parseReceipt(rawReceipt, orderNumber)) return
+    const key = receiptKey(orderNumber)
+    try {
+      if (sessionStorage.getItem(key) === rawReceipt) {
+        localStorage.setItem(key, rawReceipt)
+        sessionStorage.removeItem(key)
+      }
+    } catch {
+      // Preserve the original receipt if permanent browser storage is blocked.
+    }
+  }, [orderNumber, rawReceipt])
+
   const complete = orderNumber
     ? parseReceipt(rawReceipt, orderNumber)
     : (checkout && !lines.length ? currentReceipt : null)
@@ -164,7 +184,13 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
             }
             setCurrentReceipt(receipt)
             try {
-              sessionStorage.setItem(receiptKey(receipt.number), JSON.stringify(receipt))
+              const key = receiptKey(receipt.number)
+              const snapshot = JSON.stringify(receipt)
+              try {
+                localStorage.setItem(key, snapshot)
+              } catch {
+                sessionStorage.setItem(key, snapshot)
+              }
               router.replace('/checkout?order=' + receipt.number)
             } catch {
               // The receipt can still be shown for this page visit.
