@@ -10,12 +10,17 @@ import { useCart } from '../CartProvider'
 
 export function Order({ checkout = false, stripeEnabled = false, canceled = false }) {
   const { lines, dispatch, ready, es, currency } = useCart()
-  const [complete, setComplete] = useState('')
+  const [complete, setComplete] = useState<{ method: string; total: string } | null>(null)
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (!lines.length) return (
     <div role="status">
       <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
-      {complete && <p>{es ? 'Método de prueba' : 'Test method'} · {complete}</p>}
+      {complete && (
+        <dl className="order-receipt">
+          <div><dt>{es ? 'Método' : 'Payment method'}</dt><dd>{complete.method}</dd></div>
+          <div><dt>Total</dt><dd>{complete.total}</dd></div>
+        </dl>
+      )}
       <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
       <Link className="action" href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
     </div>
@@ -62,7 +67,7 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
         {checkout && (
           <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={method => {
             dispatch({ clear: true })
-            setComplete(method)
+            setComplete({ method, total: price(total) })
           }} />
         )}
       </div>
