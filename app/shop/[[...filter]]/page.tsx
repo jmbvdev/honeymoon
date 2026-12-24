@@ -1,30 +1,55 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { collections, products } from '../../catalog'
+import { notFound, redirect } from 'next/navigation'
+import { categories, localize, products } from '../../catalog'
+import { clothingGenders } from '../../clothing-genders'
 import { Grid } from '../../Grid'
-
 import { isSpanish } from '../../language'
+import { CatalogControls } from '../CatalogControls'
 
 export async function generateMetadata() {
   return { title: await isSpanish() ? 'Tienda' : 'Shop' }
 }
 
-export default async function Shop({ params }: { params: Promise<{ filter?: string[] }> }) {
-  const es = await isSpanish()
-  const filters = { all: es ? 'Ver todo' : 'Shop all', ...collections }
-  const { filter } = await params
-  const key = filter?.join('/') ?? 'all'
-  if (!Object.hasOwn(filters, key)) notFound()
+type Query = Record<string, string | string[] | undefined>
+
+export default async function Shop({ params, searchParams }: {
+  params: Promise<{ filter?: string[] }>
+  searchParams: Promise<Query>
+}) {
+  const [es, { filter }, query] = await Promise.all([isSpanish(), params, searchParams])
+  const path = filter?.join('/') ?? 'all'
+  if (['honeymoon', 'poolside', 'posters'].includes(path)) redirect('/shop')
+  if (path !== 'all' && !Object.hasOwn(categories, path)) notFound()
+
+  const search = typeof query.q === 'string' ? query.q : ''
+  const sort = query.sort === 'low' || query.sort === 'high' ? query.sort : ''
+  const showSize = path === 'all' || path === 'clothing'
+  const size = showSize && typeof query.size === 'string' ? query.size : ''
+  const gender = showSize && typeof query.gender === 'string' && Object.hasOwn(clothingGenders, query.gender)
+    ? query.gender : ''
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  const term = normalize(search)
+  const matching = products.filter(product =>
+    product.category && (path === 'all' || product.category === path)
+    && (!gender || (product.category === 'clothing' && (product.gender ?? 'unisex') === gender))
+    && (!size || (product.category === 'clothing' && product.variants.includes(size) && product.unavailable !== size))
+    && normalize(localize(product, es).name).includes(term)
+  )
+  if (sort) matching.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price)
+  const action = path === 'all' ? '/shop' : '/shop/' + path
+
   return (
-    <section className="section">
-      <h1>{filters[key as keyof typeof filters]}</h1>
-      <nav className="filters" aria-label={es ? 'Colecciones' : 'Collections'}>
-        {Object.entries(filters).map(([id, name]) => (
-          <Link key={id} href={id === 'all' ? '/shop' : '/shop/' + id}
-            aria-current={key === id ? 'page' : undefined}>{name}</Link>
+    <section className="section shop-catalog">
+      <h1>{es ? 'Tienda' : 'Shop'}</h1>
+      <nav className="filters catalog-tabs" aria-label={es ? 'Categorías' : 'Categories'}>
+        <Link href="/shop" aria-current={path === 'all' ? 'page' : undefined}>{es ? 'Todo' : 'All'}</Link>
+        {Object.entries(categories).map(([id, names]) => (
+          <Link key={id} href={'/shop/' + id} aria-current={path === id ? 'page' : undefined}>{names[es ? 1 : 0]}</Link>
         ))}
       </nav>
-      <Grid es={es} items={products.filter(p => key === 'all' || p.collection === key)} />
+      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} />
+      <p className="result-count" role="status">{matching.length} {es ? (matching.length === 1 ? 'producto' : 'productos') : (matching.length === 1 ? 'product' : 'products')}</p>
+      {matching.length ? <Grid es={es} items={matching} /> : <p>{es ? 'Prueba otra búsqueda o quita algún filtro.' : 'Try a different search or clear a filter.'}</p>}
     </section>
   )
 }

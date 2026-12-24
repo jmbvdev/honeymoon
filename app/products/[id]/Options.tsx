@@ -2,12 +2,11 @@
 
 import { useState } from 'react'
 import { useCart } from '../../CartProvider'
-import { useRouter } from 'next/navigation'
+import { GarmentMeasurements } from './GarmentMeasurements'
 import { variantLabel, type Product } from '../../catalog'
 
 export function Options({ item }: { item: Product }) {
-  const { ready, dispatch, es } = useCart()
-  const router = useRouter()
+  const { ready, dispatch, es, showCart } = useCart()
   const [variant, select] = useState(item.variants.length === 1 ? item.variants[0] : '')
   return (
     <div>
@@ -21,9 +20,10 @@ export function Options({ item }: { item: Product }) {
           <p>{item.unavailable} {es ? 'agotada' : 'sold out'}</p>
         </fieldset>
       )}
+      {item.category === 'clothing' && <GarmentMeasurements id={item.id} variant={variant} es={es} />}
       <button className="action" disabled={!ready || !variant} onClick={() => {
         dispatch({ id: item.id, variant, quantity: 1 })
-        router.push('/cart')
+        showCart()
       }}>{es ? 'Añadir al carrito' : 'Add to cart'}</button>
     </div>
   )

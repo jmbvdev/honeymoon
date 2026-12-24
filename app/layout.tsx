@@ -5,8 +5,10 @@ import '@fontsource/bodoni-moda/latin-500-italic.css'
 import './globals.css'
 import './store.css'
 import Link from 'next/link'
+import { author } from './author'
 import { CartProvider, CartLink } from './CartProvider'
-import { changeLanguage, isSpanish } from './language'
+import { changeCurrency, changeLanguage, isSpanish, preferredCurrency } from './language'
+import { NavigationMenu } from './NavigationMenu'
 
 export async function generateMetadata() {
   return {
@@ -18,29 +20,55 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const es = await isSpanish()
+  const [es, currency] = await Promise.all([isSpanish(), preferredCurrency()])
+  const links = (
+    <>
+      <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
+      <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
+      <Link href="/orders">{es ? 'Pedidos' : 'Orders'}</Link>
+    </>
+  )
+  const settings = (
+    <div className="shop-preferences">
+      <form action={changeLanguage}>
+        <fieldset>
+          <legend>{es ? 'Idioma' : 'Language'}</legend>
+          <div className="preference-options">
+            <button type="submit" name="language" value="es" lang="es" aria-pressed={es}>Español</button>
+            <button type="submit" name="language" value="en" lang="en" aria-pressed={!es}>English</button>
+          </div>
+        </fieldset>
+      </form>
+      <form action={changeCurrency}>
+        <fieldset>
+          <legend>{es ? 'Moneda' : 'Currency'}</legend>
+          <div className="preference-options">
+            <button type="submit" name="currency" value="EUR" aria-pressed={currency === 'EUR'}>€ EUR</button>
+            <button type="submit" name="currency" value="USD" aria-pressed={currency === 'USD'}>$ USD</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  )
   return (
     <html lang={es ? 'es' : 'en'}>
       <body>
-        <CartProvider es={es}>
+        <CartProvider es={es} currency={currency}>
           <a className="skip" href="#main">{es ? 'Saltar al contenido' : 'Skip to content'}</a>
           <header>
-            <nav aria-label={es ? 'Principal' : 'Main'}>
-              <Link href="/shop">{es ? 'Tienda' : 'Shop'}</Link>
-              <Link href="/about">{es ? 'Sobre mí' : 'About'}</Link>
-            </nav>
+            <nav className="desktop-nav" aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
+            <NavigationMenu label={es ? 'Menú' : 'Menu'} mobile>
+              <nav aria-label={es ? 'Principal' : 'Main'}>{links}</nav>
+              {settings}
+            </NavigationMenu>
             <Link className="brand" href="/">Honeymoon</Link>
             <div className="tools">
-              <form action={changeLanguage}>
-                <button lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
-                  {es ? 'EN' : 'ES'}
-                </button>
-              </form>
+              <NavigationMenu label={es ? 'Idioma y moneda' : 'Language and currency'} displayLabel={`${es ? 'ES' : 'EN'} · ${currency}`}>{settings}</NavigationMenu>
               <CartLink />
             </div>
           </header>
           <main id="main">{children}</main>
-          <footer>Honeymoon · {es ? 'Proyecto independiente y no oficial. Tienda de demostración.' : 'Independent, unofficial fan project. Demo store only.'}</footer>
+          <footer>Honeymoon · {es ? 'Proyecto independiente y no oficial. Tienda de demostración.' : 'Independent, unofficial fan project. Demo store only.'}<small className="author-credit">{es ? 'Diseño y desarrollo de' : 'Designed and built by'} <a href={author.github}>{author.name}</a></small></footer>
         </CartProvider>
       </body>
     </html>
