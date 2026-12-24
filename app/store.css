@@ -285,3 +285,11 @@ body:has(.order-detail[open]) { overflow: hidden }
 .payment-test-options label { display: flex; align-items: center; gap: 8px; min-height: 44px }
 .payment-test-options input { accent-color: var(--wine) }
 .payment-error { color: var(--wine); background: #fae9e9; margin: 0 0 14px; padding: 10px 12px }
+.story-actions { display: flex; flex-wrap: wrap; gap: 12px 24px }
+.demo-page { max-width: 930px; margin: auto }
+.demo-page > p { margin: 14px 0 22px }
+.demo-page ol { margin: 34px 0 0; padding-inline-start: 28px }
+.demo-page li { padding: 18px 0 14px 8px; border-top: 1px solid var(--line) }
+.demo-page li::marker { color: var(--wine); font-weight: 600 }
+.demo-page li h2 { font-size: clamp(24px, 3vw, 36px) }
+.demo-page li p { max-width: 60ch; margin: 8px 0 0 }

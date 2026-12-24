@@ -351,6 +351,7 @@ test('the cart stays available while browsing the catalog', async ({ page }, inf
   } else {
     await expect(header).not.toBeInViewport()
     await expect(cart).toHaveCSS('position', 'fixed')
+    await expect(cart).toHaveCSS('bottom', '24px')
   }
   await expect(cart).toBeInViewport()
   await cart.click()

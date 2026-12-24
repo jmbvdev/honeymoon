@@ -30,7 +30,10 @@ export default async function About() {
         )}
         <small>{es ? 'Honeymoon es un proyecto independiente y no oficial. Todos los productos y pedidos son ficticios.' : 'Honeymoon is an independent, unofficial fan project. All products and orders are fictional.'}</small>
         <ContactLinks es={es} />
-        <Link href="/shop">{es ? 'Ver las colecciones' : 'Browse the collections'} →</Link>
+        <div className="story-actions">
+          <Link href="/shop">{es ? 'Ver las colecciones' : 'Browse the collections'}</Link>
+          <Link href="/demo">{es ? 'Recorrido de la demo' : 'Demo walkthrough'}</Link>
+        </div>
       </div>
       <Image src={portrait} sizes="(min-width: 760px) 44vw, 92vw"
         alt={es ? 'El creador de Honeymoon junto a un autobús rojo de Londres' : 'The creator of Honeymoon beside a red London bus'} />
