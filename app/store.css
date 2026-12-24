@@ -167,13 +167,14 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .product-viewer .viewer-image .viewer-zoom img { width: 100%; height: auto; max-height: none }
 .hero h1 { margin-bottom: 12px }
 .hero-credit {
-  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 12px;
-  width: fit-content; max-width: calc(100% - 24px); margin: 0 auto 22px; padding: 2px 6px 2px 12px;
-  background: #4b1728; color: #fff3d4; font: italic 500 clamp(14px, 2.8vw, 18px)/1.4 var(--display);
+  margin: 0 auto 18px; color: #4b1728;
+  font: italic 500 clamp(16px, 2.8vw, 19px)/1.4 var(--display);
 }
 .hero-credit a {
-  display: inline-flex; gap: 5px; align-items: center; min-height: 44px; padding-inline: 8px;
-  font: 600 .8rem 'DM Sans', sans-serif; text-decoration: none;
+  display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 8px;
+  text-decoration: none;
 }
-.hero-credit a:hover { background: #fff3d4; color: #4b1728 }
-.hero-credit a:focus-visible { outline-color: #fff3d4; outline-offset: -3px }
+.hero-credit a:hover { color: #72172a }
+.hero-credit a:hover svg { transform: translateY(-2px) }
+.hero-credit-heart { font: 16px/1 'DM Sans', sans-serif }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }

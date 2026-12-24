@@ -201,8 +201,9 @@ test('a checkout return without verified payment cannot confirm an order', async
 
 test('the hero links to its source and disclosures close on outside press', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('Built with love by jmbv.dev')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'View repository on GitHub' })).toHaveAttribute('href', 'https://github.com/jmbvdev/honeymoon')
+  const credit = page.getByRole('link', { name: 'Built with love View repository on GitHub' })
+  await expect(credit).toBeVisible()
+  await expect(credit).toHaveAttribute('href', 'https://github.com/jmbvdev/honeymoon')
   await openOptions(page)
   await page.mouse.click(page.viewportSize()!.width - 5, 120)
   await expect(page.locator('.header-menu:visible')).not.toHaveAttribute('open', '')
