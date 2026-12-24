@@ -1,8 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { receiptHistorySnapshot, subscribeToReceipts, type LocalReceipt } from '../checkout/local-receipts'
+
+import { ReceiptDetails } from '../checkout/ReceiptDetails'
+import { RepeatOrderButton } from '../checkout/RepeatOrderButton'
 
 const serverHistory = () => '[]'
 
@@ -10,6 +13,8 @@ export function OrderHistory({ es }: { es: boolean }) {
   const history = useSyncExternalStore(subscribeToReceipts, receiptHistorySnapshot, serverHistory)
   const orders: LocalReceipt[] = JSON.parse(history)
   const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<LocalReceipt | null>(null)
+  const detail = useRef<HTMLDialogElement>(null)
   const term = query.toLowerCase().trim()
   const matching = orders.filter(order => [order.number, ...order.items.map(item => item.name)]
     .some(value => value.toLowerCase().includes(term)))
@@ -42,9 +47,14 @@ export function OrderHistory({ es }: { es: boolean }) {
                   </div>
                   <div>
                     <strong>{order.total}</strong>
-                    <Link href={'/checkout?order=' + order.number} aria-label={(es ? 'Ver recibo de ' : 'View receipt for ') + order.number}>
+                    <button className="plain-action" type="button" aria-haspopup="dialog"
+                      aria-label={(es ? 'Ver recibo de ' : 'View receipt for ') + order.number}
+                      onClick={() => {
+                        setSelected(order)
+                        detail.current?.showModal()
+                      }}>
                       {es ? 'Ver recibo' : 'View receipt'}
-                    </Link>
+                    </button>
                   </div>
                 </li>
               )
@@ -53,6 +63,24 @@ export function OrderHistory({ es }: { es: boolean }) {
           {!matching.length && <p role="status">{es ? 'No hay pedidos con esa búsqueda.' : 'No orders match that search.'}</p>}
         </>
       )}
+      <dialog ref={detail} className="order-detail" aria-labelledby="order-detail-title" onClick={event => {
+        if (event.target !== event.currentTarget) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) detail.current?.close()
+      }}>
+        <div className="order-detail-heading">
+          <h2 id="order-detail-title">{es ? 'Recibo del pedido' : 'Order receipt'}</h2>
+          <button type="button" className="receipt-close" aria-label={es ? 'Cerrar recibo' : 'Close receipt'}
+            onClick={() => detail.current?.close()}>×</button>
+        </div>
+        {selected && (
+          <>
+            <ReceiptDetails receipt={selected} es={es} />
+            <RepeatOrderButton receipt={selected} beforeAdd={() => detail.current?.close()} />
+          </>
+        )}
+      </dialog>
     </>
   )
 }

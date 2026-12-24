@@ -8,6 +8,8 @@ import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
 import type { Receipt } from '../checkout/receipt'
 import { parseReceipt, readLocalReceipt, saveLocalReceipt, subscribeToReceipts } from '../checkout/local-receipts'
+import { ReceiptDetails } from '../checkout/ReceiptDetails'
+import { RepeatOrderButton } from '../checkout/RepeatOrderButton'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
 import { useCart } from '../CartProvider'
 
@@ -20,7 +22,7 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   orderNumber?: string
   serverReceipt?: Receipt | null
 }) {
-  const { lines, dispatch, ready, es, currency, showCart } = useCart()
+  const { lines, dispatch, ready, es, currency } = useCart()
   const router = useRouter()
   const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null)
   const rawReceipt = useSyncExternalStore(subscribeToReceipts, () => readLocalReceipt(orderNumber), noLocalReceipt)
@@ -31,10 +33,6 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   const complete = serverReceipt ?? (orderNumber
     ? parseReceipt(rawReceipt, orderNumber)
     : (checkout && !lines.length ? currentReceipt : null))
-
-  const repeatable = complete?.items.filter(line => products.some(item =>
-    item.id === line.id && item.variants.includes(line.variant) && item.unavailable !== line.variant
-  )) ?? []
 
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
   if (complete || !lines.length) return (
@@ -49,37 +47,10 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
       )}
       <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
       </div>
-      {complete && (
-        <section className="order-receipt" aria-label={es ? 'Resumen del pedido' : 'Order summary'}>
-          <dl className="receipt-details">
-            <div><dt>{es ? 'Número de pedido' : 'Order number'}</dt><dd>{complete.number}</dd></div>
-            <div><dt>{es ? 'Método' : 'Payment method'}</dt><dd>{complete.method}</dd></div>
-          </dl>
-          <ul className="receipt-items">
-            {complete.items.map(item => (
-              <li key={item.id + ':' + item.variant}>
-                <div>
-                  <strong>{item.name}</strong>
-                  <div>{item.isSize ? (es ? 'Talla' : 'Size') + ' ' : ''}{item.option}</div>
-                  <div>{es ? 'Cantidad' : 'Quantity'} {item.quantity}</div>
-                </div>
-                <span>{item.subtotal}</span>
-              </li>
-            ))}
-          </ul>
-          <dl className="receipt-details receipt-total">
-            <div><dt>Total</dt><dd>{complete.total}</dd></div>
-          </dl>
-        </section>
-      )}
+      {complete && <ReceiptDetails receipt={complete} es={es} />}
       <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
       <div className="receipt-actions">
-        {repeatable.length > 0 && (
-          <button type="button" className="action" onClick={() => {
-            dispatch({ add: repeatable.map(({ id, variant, quantity }) => ({ id, variant, quantity })) })
-            showCart()
-          }}>{es ? 'Volver a añadir al carrito' : 'Add to cart again'}</button>
-        )}
+        {complete && <RepeatOrderButton receipt={complete} />}
         {complete && <Link className="plain-action" href="/orders">{es ? 'Tus pedidos' : 'Your orders'}</Link>}
         <Link className={complete ? 'plain-action' : 'action'} href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
       </div>
