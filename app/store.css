@@ -1,0 +1,74 @@
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: .9rem }
+header nav, .filters, .row, .caption { display: flex; align-items: center; gap: clamp(12px, 2vw, 32px) }
+header a, .grid a, .filters a { text-decoration: none }
+header a:hover, .grid a:hover strong, .filters a:hover, [aria-current] { text-decoration: underline !important }
+.hero { position: relative; isolation: isolate; min-height: clamp(410px, 94vw, 550px); background: #dceaf7 }
+.hero img { object-fit: cover; object-position: right center; z-index: -2 }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#dceaf7 18%, transparent 58%) }
+.hero div { padding: 32px 0; text-align: center }
+.hero h1 { font-size: clamp(42px, 13vw, 66px); margin-bottom: 24px }
+.row, .caption { justify-content: space-between }
+.row { margin-bottom: 24px; align-items: baseline }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px clamp(14px, 1.6vw, 32px) }
+.grid img, .split img { display: block; width: 100%; height: auto }
+.caption { margin-top: 12px; flex-wrap: wrap; gap: 4px; font-size: .95rem }
+.filters { margin: 20px 0 32px; color: var(--wine); flex-wrap: wrap }
+.filters a, header nav a { padding-block: 10px }
+.split { display: grid; gap: 32px; max-width: 1440px; margin: auto; align-items: center }
+.split h1 { font-size: clamp(36px, 4vw, 66px); margin: 20px 0 }
+.split p { max-width: 48ch; line-height: 1.7 }
+fieldset { padding: 0; margin: 24px 0; border: 0 }
+fieldset button { margin: 10px 6px 0 0; min-width: 44px; height: 44px; border: 1px solid; background: transparent }
+fieldset button[aria-pressed=true] { background: var(--wine); color: var(--paper) }
+fieldset button:disabled { text-decoration: line-through; color: #806f69; cursor: default }
+fieldset p { font-size: .875rem }
+@media (min-width: 760px) {
+  .hero { display: flex; align-items: center; min-height: 37vw }
+  .hero div { padding-left: 6vw }
+  .hero h1 { font-size: 6.7vw; margin-bottom: 2.4vw }
+  .hero::before { background: none }
+  .split { grid-template-columns: 1fr 1fr; gap: 6vw }
+}
+@media (min-width: 900px) {
+  .grid { grid-template-columns: repeat(3, 1fr) }
+}
+.bag { justify-self: end; display: flex; align-items: center; gap: 5px; padding: 10px 0 }
+.order { max-width: 900px; margin: auto }
+.order .row { flex-wrap: wrap }
+.lines { list-style: none; padding: 0; margin: 36px 0 }
+.lines li { display: grid; grid-template-columns: min(20vw,120px) 1fr auto; gap: 14px; padding: 20px 0; border-top: 1px solid var(--line) }
+.lines img { width: 100%; height: auto }
+.controls { display: flex; align-items: center; flex-wrap: wrap; margin-top: 8px }
+.controls button { border: 0; background: none; min-width: 44px; height: 44px }
+.controls button:last-child { text-decoration: underline }
+button:disabled { opacity: .65; cursor: default }
+@media (max-width: 560px) {
+  .bag span { position: absolute; clip-path: inset(100%) }
+  header { padding-inline: 12px; font-size: .82rem }
+  .lines li { gap: 8px; font-size: .9rem }
+}
+@media (max-width: 899px) { .caption { flex-direction: column; align-items: start } }
+.story p:first-of-type { font-size: 1.15rem }
+@media (max-width: 360px) {
+  header .brand { font-size: 22px }
+  header nav { gap: 8px }
+}
+.photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 24px }
+.photos button, dialog button { padding: 0; background: none; border: 0 }
+.photos button { cursor: zoom-in }
+.photos img, dialog img { display: block; width: 100%; height: auto }
+dialog { width: min(94vw, 78dvh, 750px); border: none; background: var(--paper); color: var(--wine); padding: 12px }
+dialog::backdrop { background: #210b13cc }
+dialog div { display: flex; align-items: center; gap: 8px; padding-top: 8px }
+dialog button { min-width: 44px; min-height: 44px; font-size: 1.4rem }
+dialog button:last-child { margin-left: auto; font-size: 1rem }
+@media (min-width: 900px) { .photos { grid-template-columns: repeat(6, 1fr) } }
+.story small { display: block; margin: 24px 0; max-width: 52ch; color: var(--wine) }
+.tools { display: flex; justify-self: end; align-items: center; gap: clamp(4px, 1.5vw, 22px) }
+.tools button { background: transparent; padding: 0; border: 0; min-height: 44px; min-width: 44px; text-decoration: underline; text-underline-offset: 4px }
+@media (max-width: 600px) {
+  header { grid-template-columns: 1fr auto; padding: 8px var(--edge) 0 }
+  header .brand { grid-area: 1 / 1; justify-self: start; font-size: 30px }
+  header nav { grid-area: 2 / 1 / 3 / 3; gap: 24px; font-size: .95rem }
+  .tools { grid-area: 1 / 2 }
+}

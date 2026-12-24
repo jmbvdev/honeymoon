@@ -1,38 +1,19 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Honeymoon
 
-## Getting Started
+An independent, unofficial Lana Del Rey fan project built with Next.js App Router, React and TypeScript. Products and prices are fictional. Checkout clears the local cart without collecting personal details, taking payment or sending orders.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
+Use Node.js 22 or newer and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Checks
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run `npm run lint`, `npm run build` and `npm run typecheck`. After building, run `npx playwright install chromium` and `npm run test:e2e`. To use installed Chrome instead, set `BROWSER_CHANNEL=chrome`. Playwright starts the production app on port 3217 and uses isolated desktop and mobile contexts.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Design and credits
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. Honeymoon and Poolside pair apparel with a fictional vinyl edition and paper collectibles. The mobile grid keeps prices visible, and size buttons expose sold-out variants. Edit products and USD prices in `app/catalog.ts`. Only item IDs, variants and quantities persist in local storage.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The coastal scene, six gallery photographs and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. The header switch saves the chosen language in a cookie for one year. Cart item identifiers are shared across languages.
