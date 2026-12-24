@@ -59,18 +59,18 @@ const garments: ClothingEntry[] = [
   },
   {
     id: 'marina-long-sleeve', gender: 'men', price: 49, image: marina_long_sleeve,
-    en: { name: "Marina Long Sleeve", alt: "Ivory long sleeve with burgundy stripes", description: "A straight-fit Breton stripe in soft cotton." },
-    es: { name: "Camiseta Manga Larga Marina", alt: "Camiseta marfil de manga larga con rayas burdeos", description: "Corte recto de inspiración marinera en algodón suave." },
+    en: { name: "Marina Long Sleeve", alt: "Navy long-sleeve tee with fine ivory stripes", description: "Heavy cotton jersey in a straight cut, with a ribbed crew neck." },
+    es: { name: "Camiseta Manga Larga Marina", alt: "Camiseta azul marino de manga larga con rayas finas en marfil", description: "Camiseta de corte recto en algodón grueso y cuello de canalé." },
   },
   {
     id: 'rose-knit-polo', gender: 'men', price: 64, image: rose_knit_polo,
-    en: { name: "Rose Knit Polo", alt: "Pink knit polo with an ivory collar", description: "Open-knit cotton with a contrast collar and pearl-style buttons." },
-    es: { name: "Polo de Punto Rosa", alt: "Polo rosa de punto con cuello marfil", description: "Punto abierto de algodón con cuello en contraste y botones nacarados." },
+    en: { name: "Riviera Knit Polo", alt: "Burgundy knit polo with ivory stripes near the placket", description: "Straight-cut burgundy polo with a solid collar and dark matte buttons." },
+    es: { name: "Polo de Punto Riviera", alt: "Polo burdeos con rayas marfil junto a la botonera", description: "Polo burdeos de corte recto, cuello liso y botones oscuros mate." },
   },
   {
     id: 'palm-camp-shirt', gender: 'men', price: 65, image: palm_camp_shirt,
-    en: { name: "Palm Camp Shirt", alt: "Blue camp shirt with palms near the hem", description: "Lightweight camp shirt with embroidered palms." },
-    es: { name: "Camisa Cuello Cubano Palmeras", alt: "Camisa azul de cuello cubano con palmeras cerca del bajo", description: "Camisa ligera de cuello cubano con palmeras bordadas." },
+    en: { name: "Palm Camp Shirt", alt: "Slate-blue camp shirt with a square chest pocket", description: "Slate-blue shirt with an open collar, a straight hem and a tonal palm on the pocket." },
+    es: { name: "Camisa Cuello Cubano Palmeras", alt: "Camisa azul pizarra de cuello cubano y bolsillo cuadrado", description: "Camisa azul pizarra de bajo recto y cuello abierto, con una palmera al tono en el bolsillo." },
   },
   {
     id: 'rose-button-cardigan', gender: 'unisex', price: 78, image: rose_button_cardigan,
@@ -84,13 +84,13 @@ const garments: ClothingEntry[] = [
   },
   {
     id: 'palm-zip-hoodie', gender: 'men', price: 82, image: palm_zip_hoodie,
-    en: { name: "Palm Zip Hoodie", alt: "Burgundy zip hoodie with a palm patch", description: "Cotton fleece with ivory cords, a zip and two front pockets." },
-    es: { name: "Sudadera Cremallera Palmeras", alt: "Sudadera burdeos con cremallera y parche de palmera", description: "Felpa de algodón con cordones marfil, cremallera y dos bolsillos delanteros." },
+    en: { name: "Palm Zip Hoodie", alt: "Charcoal zip hoodie with a small olive palm", description: "Heavy charcoal fleece with dropped shoulders, a metal zip and front pockets." },
+    es: { name: "Sudadera Cremallera Palmeras", alt: "Sudadera gris carbón con cremallera y una palmera verde oliva", description: "Felpa gruesa gris carbón, hombros caídos, cremallera metálica y bolsillos delanteros." },
   },
   {
     id: 'oat-cable-sweater', gender: 'men', price: 78, image: oat_cable_sweater,
-    en: { name: "Oat Cable Sweater", alt: "Oatmeal cable-knit crewneck sweater", description: "Midweight cable knit with ribbed cuffs and hem." },
-    es: { name: "Jersey de Ochos Avena", alt: "Jersey de ochos color avena con cuello redondo", description: "Punto de ochos de grosor medio con puños y bajo de canalé." },
+    en: { name: "Oat Cable Sweater", alt: "Natural oat fisherman sweater with thick cables", description: "A roomy fisherman knit with a straight body and wide ribbed cuffs." },
+    es: { name: "Jersey de Ochos Avena", alt: "Jersey marinero color avena con ochos gruesos", description: "Jersey marinero holgado, de cuerpo recto y puños anchos de canalé." },
   },
   {
     id: 'rose-satin-bomber', gender: 'unisex', price: 104, image: rose_satin_bomber,
@@ -99,18 +99,18 @@ const garments: ClothingEntry[] = [
   },
   {
     id: 'ivory-chore-jacket', gender: 'men', price: 96, image: ivory_chore_jacket,
-    en: { name: "Ivory Chore Jacket", alt: "Ivory canvas jacket with navy buttons and patch pockets", description: "Cotton canvas with three patch pockets and contrast buttons." },
-    es: { name: "Chaqueta de Trabajo Marfil", alt: "Chaqueta de lona marfil con botones azul marino y bolsillos de parche", description: "Lona de algodón con tres bolsillos de parche y botones en contraste." },
+    en: { name: "Ivory Chore Jacket", alt: "Ecru work jacket with three square patch pockets", description: "Structured canvas cut to the hip with a pointed collar and three roomy pockets." },
+    es: { name: "Chaqueta de Trabajo Marfil", alt: "Chaqueta de trabajo cruda con tres bolsillos cuadrados", description: "Lona estructurada con largo a la cadera, cuello en punta y tres bolsillos amplios." },
   },
   {
     id: 'rose-denim-jacket', gender: 'men', price: 98, image: rose_denim_jacket,
-    en: { name: "Rose Denim Jacket", alt: "Washed denim jacket with a rose on one pocket", description: "Light-wash denim with a small embroidered rose." },
-    es: { name: "Chaqueta Vaquera Rosa", alt: "Chaqueta vaquera lavada con una rosa en un bolsillo", description: "Vaquero de lavado claro con una pequeña rosa bordada." },
+    en: { name: "Indigo Denim Jacket", alt: "Dark indigo trucker jacket with copper buttons", description: "Straight-cut indigo denim with contrast stitching and angular flap pockets." },
+    es: { name: "Chaqueta Vaquera Índigo", alt: "Chaqueta vaquera índigo oscuro con botones cobrizos", description: "Vaquero índigo de corte recto con costuras en contraste y bolsillos con solapa." },
   },
   {
     id: 'navy-quilted-jacket', gender: 'men', price: 108, image: navy_quilted_jacket,
-    en: { name: "Navy Quilted Jacket", alt: "Navy quilted jacket with fine red piping", description: "Light quilted jacket with red piping and brass-tone buttons." },
-    es: { name: "Chaqueta Acolchada Marino", alt: "Chaqueta acolchada azul marino con ribete rojo fino", description: "Chaqueta acolchada ligera con ribetes rojos y botones en tono latón." },
+    en: { name: "Navy Quilted Jacket", alt: "Navy diamond-quilted field jacket with a corduroy collar", description: "Hip-length field jacket with a pointed corduroy collar and brass-tone snaps." },
+    es: { name: "Chaqueta Acolchada Marino", alt: "Chaqueta azul marino con rombos acolchados y cuello de pana", description: "Chaqueta recta hasta la cadera con cuello de pana en punta y broches en tono latón." },
   },
   {
     id: 'cherry-gingham-dress', gender: 'women', price: 86, image: cherry_gingham_dress,
