@@ -6,6 +6,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:3217',
     channel: process.env.BROWSER_CHANNEL,
     launchOptions: { chromiumSandbox: true },
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

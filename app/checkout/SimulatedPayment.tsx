@@ -37,13 +37,19 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
   const [edited, setEdited] = useState<Partial<Record<keyof DemoCard, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [processing, setProcessing] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<'declined' | 'storage' | null>(null)
+  const [declineNext, setDeclineNext] = useState(false)
+  const errorMessage = useRef<HTMLParagraphElement>(null)
   const approval = useRef<HTMLDialogElement>(null)
   const pendingPayment = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => () => {
     if (pendingPayment.current !== null) clearTimeout(pendingPayment.current)
   }, [])
+
+  useEffect(() => {
+    if (failure) errorMessage.current?.focus()
+  }, [failure])
 
   const validation = validateCard(card, es)
   const errors: CardErrors = {}
@@ -54,13 +60,19 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
   function confirmPayment() {
     if (pendingPayment.current !== null) return
     setProcessing(true)
-    setFailed(false)
+    setFailure(null)
     pendingPayment.current = setTimeout(async () => {
       try {
-        if (await onComplete(method)) approval.current?.close()
-        else setFailed(true)
+        if (declineNext) {
+          setDeclineNext(false)
+          setFailure('declined')
+        } else if (await onComplete(method)) {
+          approval.current?.close()
+        } else {
+          setFailure('storage')
+        }
       } catch {
-        setFailed(true)
+        setFailure('storage')
       } finally {
         pendingPayment.current = null
         setProcessing(false)
@@ -87,7 +99,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
             return
           }
         }
-        setFailed(false)
+        setFailure(null)
         approval.current?.showModal()
       }}>
         <fieldset className="payment-methods">
@@ -111,6 +123,13 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
             setEdited(previous => ({ ...previous, [field]: true }))
           }} onFill={() => setCard(sampleCard())} />
         )}
+        <details className="payment-test-options">
+          <summary>{es ? 'Opciones de prueba' : 'Test options'}</summary>
+          <label>
+            <input type="checkbox" checked={declineNext} onChange={event => setDeclineNext(event.target.checked)} />
+            {es ? 'Rechazar el próximo pago' : 'Decline the next payment'}
+          </label>
+        </details>
         <button className="action" type="submit">{es ? 'Revisar pago' : 'Review payment'} <span>{total}</span></button>
       </form>
       <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title"
@@ -128,12 +147,18 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
           <div><dt>Total</dt><dd>{total}</dd></div>
         </dl>
         <span className="visually-hidden" role="status">{processing && (es ? 'Procesando pago de prueba' : 'Processing test payment')}</span>
-        {failed && <p role="alert">{es ? 'No se pudo guardar el pedido. Inténtalo de nuevo.' : 'The order could not be saved. Please try again.'}</p>}
+        {failure && (
+          <p ref={errorMessage} className="payment-error" role="alert" tabIndex={-1}>
+            {failure === 'declined'
+              ? (es ? 'Pago rechazado. Tu carrito sigue guardado. Reintenta o vuelve para cambiar de método.' : 'Payment declined. Your cart is still here. Try again or go back to change methods.')
+              : (es ? 'No se pudo guardar el pedido. Inténtalo de nuevo.' : 'The order could not be saved. Please try again.')}
+          </p>
+        )}
         <button className="action" type="button" disabled={processing} onClick={confirmPayment}>
           {processing && <span className="payment-spinner" aria-hidden="true" />}
-          {processing ? (es ? 'Procesando…' : 'Processing…') : (es ? 'Confirmar pedido' : 'Confirm order')}
+          {processing ? (es ? 'Procesando…' : 'Processing…') : failure ? (es ? 'Reintentar pago' : 'Retry payment') : (es ? 'Confirmar pedido' : 'Confirm order')}
         </button>
-        <button className="plain-action" type="button" disabled={processing} onClick={() => approval.current?.close()}>{es ? 'Cancelar' : 'Cancel'}</button>
+        <button className="plain-action" type="button" disabled={processing} onClick={() => approval.current?.close()}>{failure ? (es ? 'Volver a métodos de pago' : 'Back to payment methods') : (es ? 'Cancelar' : 'Cancel')}</button>
       </dialog>
       {stripeEnabled && <div className="payment-stripe">
         <p>{es ? 'También puedes probar el checkout alojado de Stripe.' : 'You can also try Stripe’s hosted test checkout.'}</p>
