@@ -1,8 +1,22 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { Grid } from './Grid'
+import { products } from './catalog'
+
 export default function Home() {
   return (
-    <section className="section">
-      <h1>Honeymoon</h1>
-      <p>A collector’s shop inspired by Lana Del Rey.</p>
-    </section>
+    <>
+      <section className="hero">
+        <Image src="/coast.png" fill preload sizes="100vw" alt="Cherry red convertible above the Pacific at sunset" />
+        <div>
+          <h1>Pacific Drive</h1>
+          <Link className="action" href="/shop/pacific">Shop the collection <span aria-hidden>→</span></Link>
+        </div>
+      </section>
+      <section className="section">
+        <div className="row"><h2>New arrivals</h2><Link href="/shop">Shop all ↗</Link></div>
+        <Grid items={products} />
+      </section>
+    </>
   )
 }

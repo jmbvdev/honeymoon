@@ -3,6 +3,7 @@ import '@fontsource/dm-sans/latin-600.css'
 import '@fontsource/bodoni-moda/latin-500.css'
 import '@fontsource/bodoni-moda/latin-500-italic.css'
 import './globals.css'
+import './store.css'
 import Link from 'next/link'
 
 export const metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header>
+          <nav aria-label="Main"><Link href="/shop">Shop</Link></nav>
           <Link className="brand" href="/">Honeymoon</Link>
         </header>
         <main id="main">{children}</main>
