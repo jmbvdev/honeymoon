@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
+import { StripeButton } from '../checkout/StripeButton'
 import { useCart } from '../CartProvider'
 
-export function Order({ checkout = false }) {
+export function Order({ checkout = false, stripeEnabled = false, canceled = false }) {
   const { lines, dispatch, ready, es, currency } = useCart()
   const [complete, setComplete] = useState(false)
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
@@ -24,7 +25,12 @@ export function Order({ checkout = false }) {
   return (
     <>
       <h1>{checkout ? (es ? 'Finalizar compra' : 'Checkout') : (es ? 'Tu carrito' : 'Your cart')}</h1>
-      {checkout && <p>{es ? 'Es un pedido de prueba. No necesitas dar tus datos y no habrá cobros ni envíos.' : 'This sample order won’t charge you or ship anything. No personal details needed.'}</p>}
+      {checkout && (
+        <p>{stripeEnabled
+          ? (es ? 'Stripe en modo de prueba. Usa una tarjeta de prueba: no se realizará ningún cobro.' : 'Stripe test mode. Use a test card: you won’t be charged.')
+          : (es ? 'Puedes completar un pedido de prueba sin cobros ni envíos.' : 'You can place a sample order without being charged or receiving a shipment.')}</p>
+      )}
+      {canceled && <p role="status">{es ? 'Has vuelto de Stripe. Tu carrito sigue guardado.' : 'You returned from Stripe. Your cart is still here.'}</p>}
       <ul className="lines">
         {items.map(({ id, variant, quantity, item }) => {
           const change = (delta: number) => dispatch({ id, variant, quantity: delta })
@@ -51,7 +57,7 @@ export function Order({ checkout = false }) {
       <div className="row" aria-live="polite"><strong>Total ({currency})</strong><strong>{price(total)}</strong></div>
       <div className="row">
         <Link href={checkout ? '/cart' : '/shop'}>{checkout ? (es ? 'Editar carrito' : 'Edit cart') : (es ? 'Seguir comprando' : 'Keep shopping')}</Link>
-        {checkout ? (
+        {checkout && stripeEnabled ? <StripeButton /> : checkout ? (
           <button className="action" onClick={() => {
             dispatch({ clear: true })
             setComplete(true)

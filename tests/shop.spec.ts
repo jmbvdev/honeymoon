@@ -191,3 +191,10 @@ test('tablet menu and currency preferences update product and cart prices', asyn
   await page.getByRole('link', { name: 'Checkout' }).click()
   await expect(page.locator('main').getByText('Total (USD)')).toBeVisible()
 })
+
+test('a checkout return without verified payment cannot confirm an order', async ({ page }) => {
+  await page.goto('/checkout/return?session_id=cs_live_invalid')
+  await expect(page.getByRole('heading', { name: 'Payment unconfirmed' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to checkout' }).click()
+  await expect(page).toHaveURL(/\/checkout$/)
+})

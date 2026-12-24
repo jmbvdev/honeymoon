@@ -17,3 +17,9 @@ The [A24 Shop](https://shop.a24films.com/) inspired the browsing structure. The 
 Bodoni Moda and DM Sans are self-hosted through Fontsource under the SIL Open Font License. The flamingo cover and merchandise mockups in `app/images` were generated for this project with OpenAI image generation. Pinterest references informed the palette and styling. No pin images or official album artwork are included.
 
 The creator supplied the portrait on the About page. The storefront follows the browser’s Spanish or English preference by default. Header options store language and currency in cookies. Prices default to euros. USD uses a fixed demo rate of €1 = $1.10. Cart item identifiers are shared across languages.
+
+## Stripe Checkout
+
+To enable the hosted payment screen, add a Stripe sandbox key to `.env.local` as `STRIPE_SECRET_KEY`. Use a test secret or restricted test key with read and write access to Checkout Sessions. Restart the dev server. Set `HONEYMOON_ORIGIN` to the URL where you open the shop if it differs from `http://127.0.0.1:3000`.
+
+Place a sample order using [Stripe test card details](https://docs.stripe.com/testing). The server validates the product, variant and quantity and calculates the amount from the catalog. The return page checks the session status with Stripe before showing a confirmation. This demo has no order fulfilment. With no test key configured, the checkout runs locally as a sample order.
