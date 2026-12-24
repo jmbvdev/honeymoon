@@ -5,7 +5,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
   await link('Shop the collection').press('Enter')
-  await expect(page.locator('.grid a')).toHaveCount(4)
+  await expect(page.locator('.grid a')).toHaveCount(11)
   await link('Honeymoon Tee').press('Enter')
   await expect(button('XL')).toBeDisabled()
   await expect(button('Add to cart')).toBeDisabled()
@@ -19,11 +19,11 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await expect(button('Cart (2)')).toBeVisible()
   await button('Decrease quantity').press('Space')
   await link('Keep shopping').press('Enter')
-  await link('Poolside Postcards').press('Enter')
+  await link('Heart Sunglasses').press('Enter')
   await button('Add to cart').press('Enter')
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).press('Enter')
-  await expect(page.locator('main').getByText('$52')).toBeVisible()
-  await page.getByRole('group', { name: /Postcards/ }).getByText('Remove').press('Enter')
+  await expect(page.locator('main').getByText('$64')).toBeVisible()
+  await page.getByRole('group', { name: /Heart Sunglasses/ }).getByText('Remove').press('Enter')
   await link('Demo checkout').press('Enter')
   await expect(page.locator('main').getByText('Quantity 1')).toBeVisible()
   await button('Place sample order').press('Space')
@@ -32,7 +32,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await expect(page.locator('main').getByText('Your cart is empty')).toBeVisible()
 })
 
-test('navigate to the fan story and browse both collections', async ({ page }) => {
+test('navigate to the fan story and browse the clothing section', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip to content')).toBeFocused()
@@ -42,9 +42,10 @@ test('navigate to the fan story and browse both collections', async ({ page }) =
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Why I Built Honeymoon' })).toBeVisible()
   await page.getByText('Browse the collections').click()
-  await expect(page.locator('.grid a')).toHaveCount(10)
-  await page.getByRole('link', { name: 'Poolside', exact: true }).click()
-  await expect(page.locator('.grid a')).toHaveCount(6)
+  await expect(page.locator('.grid a')).toHaveCount(11)
+  await expect(page.getByRole('button', { name: 'Apply filters' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'See Clothing' }).click()
+  await expect(page.locator('.grid a')).toHaveCount(4)
   await page.getByText('Honeymoon Crewneck').click()
   await expect(page.getByRole('button', { name: 'XS', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'L', exact: true }).click()
@@ -57,7 +58,7 @@ test('navigate to the fan story and browse both collections', async ({ page }) =
 
 test('all pages fit a narrow viewport and serve their images', async ({ page }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 640 })
-  for (const path of ['/', '/about', '/shop', '/shop/honeymoon', '/products/palms', '/cart', '/checkout']) {
+  for (const path of ['/', '/about', '/shop', '/shop/clothing', '/products/hearts', '/cart', '/checkout']) {
     await page.goto(path)
     await page.evaluate(async () => {
       await document.fonts.ready
@@ -71,19 +72,17 @@ test('all pages fit a narrow viewport and serve their images', async ({ page }, 
   }
 })
 
-test('open the album and shop the new Honeymoon pieces', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Honeymoon', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: /red sunhat/ }).press('Enter')
+test('zoom into a product photo and continue shopping', async ({ page }) => {
+  await page.goto('/products/jacket')
+  const trigger = page.getByRole('button', { name: 'Enlarge photo' })
+  await trigger.press('Enter')
   const viewer = page.getByRole('dialog')
   await expect(viewer).toBeVisible()
-  await page.keyboard.press('ArrowLeft')
-  await expect(viewer.getByRole('img', { name: /telephone/ })).toBeVisible()
-  await viewer.getByLabel('Next photo').click()
-  await expect(viewer.getByText('1 / 6')).toBeVisible()
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(viewer.locator('[data-zoomed=true]')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
-  await page.getByText('Honeymoon Racing Jacket').click()
+  await expect(trigger).toBeFocused()
   await page.getByRole('button', { name: 'S', exact: true }).click()
   await page.getByText('Add to cart').click()
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).click()
@@ -118,7 +117,7 @@ test('language preference, creator portrait and cart survive navigation', async 
 })
 
 test('filters available sizes and shares results through the URL', async ({ page }, info) => {
-  await page.goto('/shop')
+  await page.goto('/shop/clothing')
   if (info.project.name === 'desktop') {
     const accessories = page.getByRole('link', { name: 'Accessories' })
     await accessories.hover()
@@ -135,7 +134,7 @@ test('filters available sizes and shares results through the URL', async ({ page
   await page.reload()
   await expect(page.getByLabel('Available size')).toHaveValue('XL')
   await page.getByRole('link', { name: 'Accessories' }).click()
-  await expect(page.locator('.grid a')).toHaveCount(2)
+  await expect(page.locator('.grid a')).toHaveCount(4)
 })
 
 test('measurements update by size and the drawer keeps shoppers on the product', async ({ page }) => {

@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { categories, collections, localize, products } from '../../catalog'
+import { notFound, redirect } from 'next/navigation'
+import { categories, localize, products } from '../../catalog'
 import { Grid } from '../../Grid'
 import { isSpanish } from '../../language'
 
@@ -16,30 +16,48 @@ export default async function Shop({ params, searchParams }: {
 }) {
   const [es, { filter }, query] = await Promise.all([isSpanish(), params, searchParams])
   const path = filter?.join('/') ?? 'all'
-  const sections: Record<string, string> = { all: es ? 'Ver todo' : 'Shop all', ...collections, ...Object.fromEntries(
-    Object.entries(categories).map(([id, names]) => [id, names[es ? 1 : 0]])
-  ) }
-  if (!Object.hasOwn(sections, path)) notFound()
+  const sections = Object.entries(categories)
+  if (['honeymoon', 'poolside', 'posters'].includes(path)) redirect('/shop')
+  if (path === 'all') return (
+    <section className="section shop-index">
+      <h1>{es ? 'Tienda' : 'Shop'}</h1>
+      {sections.map(([id, names]) => {
+        const name = names[es ? 1 : 0]
+        return (
+          <section key={id} aria-labelledby={'category-' + id}>
+            <div className="row">
+              <h2 id={'category-' + id}>{name}</h2>
+              <Link href={'/shop/' + id} aria-label={es ? 'Ver ' + name : 'See ' + name}>{es ? 'Ver sección' : 'Shop section'}</Link>
+            </div>
+            <Grid es={es} items={products.filter(product => product.category === id)} />
+          </section>
+        )
+      })}
+    </section>
+  )
+  if (!Object.hasOwn(categories, path)) notFound()
+  const category = path as keyof typeof categories
 
   const search = typeof query.q === 'string' ? query.q : ''
   const sort = query.sort === 'low' || query.sort === 'high' ? query.sort : ''
   const size = typeof query.size === 'string' ? query.size : ''
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const matching = products.filter(product =>
-    (path === 'all' || product.collection === path || product.category === path)
+    product.category === category
     && (!size || (product.variants.includes(size) && product.unavailable !== size))
     && normalize(localize(product, es).name).includes(normalize(search))
   )
   if (sort) matching.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price)
-  const action = path === 'all' ? '/shop' : '/shop/' + path
+  const action = '/shop/' + category
 
   return (
     <section className="section">
-      <h1>{sections[path]}</h1>
-      <nav className="filters" aria-label={es ? 'Categorías y colecciones' : 'Categories and collections'}>
-        {Object.entries(sections).map(([id, name]) => (
-          <Link key={id} href={id === 'all' ? '/shop' : '/shop/' + id}
-            aria-current={path === id ? 'page' : undefined}>{name}</Link>
+      <h1>{categories[category][es ? 1 : 0]}</h1>
+      <nav className="filters" aria-label={es ? 'Categorías' : 'Categories'}>
+        <Link href="/shop">{es ? 'Toda la tienda' : 'All categories'}</Link>
+        {sections.map(([id, names]) => (
+          <Link key={id} href={'/shop/' + id}
+            aria-current={path === id ? 'page' : undefined}>{names[es ? 1 : 0]}</Link>
         ))}
       </nav>
       <form className="catalog-controls" action={action} key={JSON.stringify([path, search, sort, size])}>
@@ -49,7 +67,7 @@ export default async function Shop({ params, searchParams }: {
           <option value="low">{es ? 'Precio ascendente' : 'Price low to high'}</option>
           <option value="high">{es ? 'Precio descendente' : 'Price high to low'}</option>
         </select></label>
-        {(path === 'all' || path === 'clothing' || Object.hasOwn(collections, path)) && (
+        {category === 'clothing' && (
           <label>{es ? 'Talla disponible' : 'Available size'}<select name="size" defaultValue={size}>
             <option value="">{es ? 'Todas las tallas' : 'All sizes'}</option>
             {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(value => <option key={value}>{value}</option>)}

@@ -111,3 +111,15 @@ body:has(.cart-drawer[open]) { overflow: hidden }
 .garment-measurements :is(th, td) { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line) }
 .selected-size { background: var(--sand) }
 .tools button.bag { min-width: 44px; padding-inline: 8px; border: 0 }
+.shop-index > section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line) }
+.author-credit { display: block; margin-top: 8px; font-size: .82rem }
+.category-strip { grid-template-columns: repeat(3, 1fr) }
+.hero img { object-position: 76% center }
+.product-photo { align-self: start }
+.product-photo > button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--sand); cursor: zoom-in }
+.product-photo > button span { position: absolute; right: 12px; bottom: 12px; color: var(--wine); background: var(--paper); padding: 8px 12px }
+.product-viewer { width: min(94vw, 780px); max-height: 94dvh }
+.product-viewer .viewer-controls { display: flex; padding: 0 0 8px }
+.product-viewer .viewer-image { overflow: auto; display: block; padding: 0; max-height: 75dvh }
+.product-viewer .viewer-image img { max-height: 74dvh; object-fit: contain }
+.product-viewer .viewer-image[data-zoomed=true] img { width: 175%; max-height: none }

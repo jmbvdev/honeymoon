@@ -13,7 +13,7 @@ export function Order({ checkout = false }) {
   if (!lines.length) return (
     <div role="status">
       <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
-      <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Descubre las dos colecciones y elige tus favoritos.' : 'Explore both collections to find a favourite.')}</p>
+      <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
       <Link className="action" href="/shop">{es ? 'Ver todo' : 'Shop all'}</Link>
     </div>
   )
