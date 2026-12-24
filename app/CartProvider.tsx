@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { createContext, useContext, useState, useSyncExternalStore } from 'react'
-import { products } from './catalog'
+import Image from 'next/image'
+import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react'
+import { localize, products, variantLabel } from './catalog'
 
 const storageKey = 'honeymoon.cart.v1'
 type Line = { id: string; variant: string; quantity: number }
@@ -28,6 +29,7 @@ const Cart = createContext<{
   dispatch: React.Dispatch<Change>
   ready: boolean
   es: boolean
+  showCart: () => void
 } | null>(null)
 
 export function useCart() {
@@ -55,6 +57,8 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
     ? { lines: [], offline: false } : readCart())
   const lines = ready ? cart.lines : []
   const offline = ready && cart.offline
+  const drawer = useRef<HTMLDialogElement>(null)
+  const showCart = () => drawer.current?.showModal()
 
   function dispatch(action: Change) {
     const next = update(lines, action)
@@ -66,9 +70,41 @@ export function CartProvider({ children, es }: { children: React.ReactNode; es: 
     }
   }
   return (
-    <Cart.Provider value={{ lines, dispatch, ready, es }}>
+    <Cart.Provider value={{ lines, dispatch, ready, es, showCart }}>
       {offline && <div role="status">{es ? 'No se ha podido guardar el carrito. Se vaciará al recargar la página.' : 'Cart storage unavailable. Your items will reset on reload.'}</div>}
       {children}
+      <dialog ref={drawer} className="cart-drawer" aria-labelledby="drawer-title">
+        <div className="drawer-heading">
+          <h2 id="drawer-title">{es ? 'Tu bolsa' : 'Your bag'}</h2>
+          <button type="button" className="plain-action" onClick={() => drawer.current?.close()}>{es ? 'Cerrar' : 'Close'}</button>
+        </div>
+        {lines.length ? (
+          <>
+            <ul className="drawer-lines">
+              {lines.map(line => {
+                const item = localize(products.find(p => p.id === line.id)!, es)
+                return (
+                  <li key={line.id + ':' + line.variant}>
+                    <Image src={item.image} alt="" width={72} height={72} />
+                    <div><strong>{item.name}</strong><br />{variantLabel(line.variant, es)}<br />
+                      {es ? 'Cantidad' : 'Quantity'} {line.quantity}
+                    </div>
+                    <strong>${item.price * line.quantity}</strong>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="drawer-total"><span>Subtotal (USD)</span>
+              <strong>${lines.reduce((sum, line) => sum + line.quantity * products.find(p => p.id === line.id)!.price, 0)}</strong></p>
+            <Link href="/cart" className="action" onClick={() => drawer.current?.close()}>
+              {es ? 'Ver carrito' : 'View cart'}
+            </Link>
+            <Link href="/checkout" className="plain-action" onClick={() => drawer.current?.close()}>
+              {es ? 'Pedido de prueba' : 'Demo checkout'}
+            </Link>
+          </>
+        ) : <p>{es ? 'Tu carrito está vacío.' : 'Your cart is empty.'}</p>}
+      </dialog>
     </Cart.Provider>
   )
 }

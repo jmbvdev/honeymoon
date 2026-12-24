@@ -54,7 +54,7 @@ export function Order({ checkout = false }) {
             dispatch({ clear: true })
             setComplete(true)
           }}>{es ? 'Confirmar pedido de prueba' : 'Place sample order'}</button>
-        ) : <Link className="action" href="/checkout">{es ? 'Pedido de prueba' : (es ? 'Pedido de prueba' : 'Demo checkout')}</Link>}
+        ) : <Link className="action" href="/checkout">{es ? 'Pedido de prueba' : 'Demo checkout'}</Link>}
       </div>
     </>
   )
