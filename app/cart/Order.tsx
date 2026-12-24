@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useState, useSyncExternalStore } from 'react'
 import { formatMoney, unitPrice } from '../money'
 import { localize, products, variantLabel } from '../catalog'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
@@ -23,11 +24,51 @@ type Receipt = {
   }[]
 }
 
-export function Order({ checkout = false, stripeEnabled = false, canceled = false }) {
+const subscribe = () => () => {}
+const serverReceipt = () => null
+const receiptKey = (number: string) => 'honeymoon.receipt.v1.' + number
+
+function savedReceipt(number?: string) {
+  if (!number || !/^HM-[A-F0-9]{12}$/.test(number)) return null
+  try {
+    return sessionStorage.getItem(receiptKey(number))
+  } catch {
+    return null
+  }
+}
+
+function parseReceipt(raw: string | null, number?: string): Receipt | null {
+  if (!raw) return null
+  try {
+    const receipt: Receipt = JSON.parse(raw)
+    if (receipt?.number === number && typeof receipt.method === 'string' && typeof receipt.total === 'string' &&
+        Array.isArray(receipt.items) && receipt.items.length > 0 && receipt.items.every(item =>
+          item && typeof item.id === 'string' && typeof item.variant === 'string' &&
+          typeof item.name === 'string' && typeof item.option === 'string' && typeof item.subtotal === 'string' &&
+          typeof item.isSize === 'boolean' && Number.isSafeInteger(item.quantity) && item.quantity > 0
+        )) return receipt
+  } catch {
+    // Invalid browser data should leave the checkout usable.
+  }
+  return null
+}
+
+export function Order({ checkout = false, stripeEnabled = false, canceled = false, orderNumber }: {
+  checkout?: boolean
+  stripeEnabled?: boolean
+  canceled?: boolean
+  orderNumber?: string
+}) {
   const { lines, dispatch, ready, es, currency } = useCart()
-  const [complete, setComplete] = useState<Receipt | null>(null)
+  const router = useRouter()
+  const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null)
+  const rawReceipt = useSyncExternalStore(subscribe, () => savedReceipt(orderNumber), serverReceipt)
+  const complete = orderNumber
+    ? parseReceipt(rawReceipt, orderNumber)
+    : (checkout && !lines.length ? currentReceipt : null)
+
   if (!ready) return <p role="status">{es ? 'Cargando el carrito…' : 'Loading cart…'}</p>
-  if (!lines.length) return (
+  if (complete || !lines.length) return (
     <div role="status">
       {complete && (
         <span className="order-success-mark" aria-hidden="true">
@@ -107,7 +148,7 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
           <SimulatedPayment es={es} total={price(total)} stripeEnabled={stripeEnabled} onComplete={method => {
             const reference = Array.from(crypto.getRandomValues(new Uint8Array(6)),
               byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
-            setComplete({
+            const receipt: Receipt = {
               number: 'HM-' + reference,
               method,
               total: price(total),
@@ -120,7 +161,14 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
                 quantity,
                 subtotal: price(quantity * unitPrice(item.price, currency)),
               })),
-            })
+            }
+            setCurrentReceipt(receipt)
+            try {
+              sessionStorage.setItem(receiptKey(receipt.number), JSON.stringify(receipt))
+              router.replace('/checkout?order=' + receipt.number)
+            } catch {
+              // The receipt can still be shown for this page visit.
+            }
             dispatch({ clear: true })
           }} />
         )}

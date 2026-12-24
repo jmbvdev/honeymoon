@@ -8,8 +8,8 @@ export async function generateMetadata() {
 }
 
 export default async function Page({ searchParams }: {
-  searchParams: Promise<{ canceled?: string }>
+  searchParams: Promise<{ canceled?: string; order?: string | string[] }>
 }) {
-  const { canceled } = await searchParams
-  return <section className="section order"><Order checkout stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
+  const { canceled, order } = await searchParams
+  return <section className="section order"><Order checkout orderNumber={typeof order === 'string' ? order : undefined} stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
 }
