@@ -147,3 +147,21 @@ header { position: relative; z-index: 1 }
   .mobile-menu nav { display: grid; gap: 0; margin-bottom: 12px }
   .mobile-menu h2 { font-size: 1.25rem }
 }
+.category-strip { margin-top: clamp(24px, 4vw, 56px) }
+.cart-drawer > .plain-action { display: flex; justify-content: center; margin-top: 12px; border: 1px solid var(--line) }
+.header-menu .header-menu-panel { padding: 18px; width: min(320px, calc(100vw - 32px)); min-width: 0 }
+.header-menu summary { grid-auto-flow: column; gap: 8px; padding-inline: 12px }
+.menu-chevron { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg) }
+.shop-preferences form { gap: 10px; justify-items: start }
+.shop-preferences button { width: auto; border: 1px solid var(--line) }
+.shop-preferences label { gap: 8px }
+.shop-preferences select { width: 9rem; max-width: 100%; min-height: 44px; border: 1px solid var(--line) }
+.preference-label { font-weight: 600 }
+.mobile-menu .header-menu-panel { inset-inline: var(--edge) auto }
+.mobile-menu h2 { margin: 0 0 14px }
+dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); padding: 10px; margin: auto }
+.product-viewer .viewer-close { display: block; min-width: 44px; min-height: 44px; margin-left: auto; font-size: 1.65rem; line-height: 1 }
+.product-viewer .viewer-image { width: min(660px, calc(100vw - 44px), 74dvh); height: min(660px, calc(100vw - 44px), 74dvh); max-height: none; overflow: auto; scrollbar-width: none }
+.product-viewer .viewer-zoom { display: block; width: 100%; aspect-ratio: 1; cursor: zoom-in }
+.product-viewer .viewer-image[data-zoomed=true] .viewer-zoom { width: 180%; cursor: zoom-out }
+.product-viewer .viewer-image .viewer-zoom img { width: 100%; height: auto; max-height: none }

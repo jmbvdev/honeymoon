@@ -2,8 +2,9 @@
 
 import { useRef, type ReactNode } from 'react'
 
-export function NavigationMenu({ label, mobile = false, children }: {
+export function NavigationMenu({ label, displayLabel, mobile = false, children }: {
   label: string
+  displayLabel?: string
   mobile?: boolean
   children: ReactNode
 }) {
@@ -16,12 +17,15 @@ export function NavigationMenu({ label, mobile = false, children }: {
           menu.current.querySelector('summary')?.focus()
         }
       }}
+      onSubmit={() => {
+        if (menu.current) menu.current.open = false
+      }}
       onClick={event => {
         if (event.target instanceof Element && event.target.closest('a') && menu.current) {
           menu.current.open = false
         }
       }}>
-      <summary aria-label={label}>{mobile ? <span className="hamburger" aria-hidden /> : label}</summary>
+      <summary aria-label={label}>{mobile ? <span className="hamburger" aria-hidden /> : <>{displayLabel} <span aria-hidden className="menu-chevron" /></>}</summary>
       <div className="header-menu-panel">{children}</div>
     </details>
   )

@@ -23,7 +23,7 @@ export function Order({ checkout = false }) {
   const price = (cents: number) => formatMoney(cents, currency, es)
   return (
     <>
-      <h1>{checkout ? (es ? 'Pedido de prueba' : 'Demo checkout') : (es ? 'Tu carrito' : 'Your cart')}</h1>
+      <h1>{checkout ? (es ? 'Finalizar compra' : 'Checkout') : (es ? 'Tu carrito' : 'Your cart')}</h1>
       {checkout && <p>{es ? 'Es un pedido de prueba. No necesitas dar tus datos y no habrá cobros ni envíos.' : 'This sample order won’t charge you or ship anything. No personal details needed.'}</p>}
       <ul className="lines">
         {items.map(({ id, variant, quantity, item }) => {
@@ -56,7 +56,7 @@ export function Order({ checkout = false }) {
             dispatch({ clear: true })
             setComplete(true)
           }}>{es ? 'Confirmar pedido de prueba' : 'Place sample order'}</button>
-        ) : <Link className="action" href="/checkout">{es ? 'Pedido de prueba' : 'Demo checkout'}</Link>}
+        ) : <Link className="action" href="/checkout">{es ? 'Finalizar compra' : 'Checkout'}</Link>}
       </div>
     </>
   )

@@ -111,7 +111,7 @@ export function CartProvider({ children, es, currency }: { children: React.React
               {es ? 'Ver carrito' : 'View cart'}
             </Link>
             <Link href="/checkout" className="plain-action" onClick={() => drawer.current?.close()}>
-              {es ? 'Pedido de prueba' : 'Demo checkout'}
+              {es ? 'Finalizar compra' : 'Checkout'}
             </Link>
           </>
         ) : <p>{es ? 'Tu carrito está vacío.' : 'Your cart is empty.'}</p>}

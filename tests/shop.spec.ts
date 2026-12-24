@@ -5,7 +5,7 @@ async function openOptions(page: Page, es = false) {
   if ((await panel.getAttribute('open')) === null) {
     await panel.locator('summary').click()
   }
-  await expect(panel.getByLabel(es ? 'Moneda' : 'Currency')).toBeVisible()
+  await expect(panel.getByRole('combobox', { name: es ? 'Moneda' : 'Currency' })).toBeVisible()
 }
 
 test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
@@ -32,7 +32,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await page.getByRole('dialog').getByRole('link', { name: 'View cart' }).press('Enter')
   await expect(page.locator('main').getByText('€64')).toBeVisible()
   await page.getByRole('group', { name: /Heart Sunglasses/ }).getByText('Remove').press('Enter')
-  await link('Demo checkout').press('Enter')
+  await link('Checkout').press('Enter')
   await expect(page.locator('main').getByText('Quantity 1')).toBeVisible()
   await button('Place sample order').press('Space')
   await expect(page.getByText('Sample order complete')).toBeVisible()
@@ -85,7 +85,7 @@ test('zoom into a product photo and continue shopping', async ({ page }) => {
   await trigger.press('Enter')
   const viewer = page.getByRole('dialog')
   await expect(viewer).toBeVisible()
-  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await viewer.getByRole('button', { name: 'Zoom photo' }).click()
   await expect(viewer.locator('[data-zoomed=true]')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
@@ -119,7 +119,7 @@ test('language preference, creator portrait and cart survive navigation', async 
   await openOptions(page, true)
   await page.getByRole('button', { name: 'Switch to English' }).click()
   await expect(page.locator('main').getByText(/12-inch black vinyl/)).toBeVisible()
-  await page.locator('main').getByText('Demo checkout').click()
+  await page.locator('main').getByText('Checkout').click()
   await openOptions(page)
   await page.getByRole('button', { name: 'Cambiar a español' }).click()
   await page.getByText('Confirmar pedido de prueba').click()
@@ -181,13 +181,13 @@ test('tablet menu and currency preferences update product and cart prices', asyn
   await expect(page.locator('main').getByText('€26', { exact: true })).toBeVisible()
   await expect(page.locator('summary[aria-label="Menu"]')).toBeVisible()
   await openOptions(page)
-  await page.locator('.header-menu:visible').getByLabel('Currency').selectOption('USD')
+  await page.locator('.header-menu:visible').getByRole('combobox', { name: 'Currency' }).selectOption('USD')
   await page.getByRole('button', { name: 'Save currency' }).click()
   await expect(page.locator('main').getByText('$28.60', { exact: true })).toBeVisible()
   await page.reload()
   await expect(page.locator('main').getByText('$28.60', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add to cart' }).click()
   await expect(page.getByRole('dialog', { name: 'Your bag' }).getByText('Subtotal (USD)')).toBeVisible()
-  await page.getByRole('link', { name: 'Demo checkout' }).click()
+  await page.getByRole('link', { name: 'Checkout' }).click()
   await expect(page.locator('main').getByText('Total (USD)')).toBeVisible()
 })

@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = (
     <div className="shop-preferences">
       <form action={changeLanguage}>
+        <span className="preference-label">{es ? 'Idioma' : 'Language'}</span>
         <button type="submit" className="plain-action" lang={es ? 'en' : 'es'} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>
           {es ? 'English' : 'Español'}
         </button>
@@ -59,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </NavigationMenu>
             <Link className="brand" href="/">Honeymoon</Link>
             <div className="tools">
-              <NavigationMenu label={es ? 'Opciones' : 'Options'}>{settings}</NavigationMenu>
+              <NavigationMenu label={es ? 'Idioma y moneda' : 'Language and currency'} displayLabel={`${es ? 'ES' : 'EN'} · ${currency}`}>{settings}</NavigationMenu>
               <CartLink />
             </div>
           </header>
