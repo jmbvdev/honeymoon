@@ -14,5 +14,5 @@ export default async function Page({ searchParams }: {
   const { canceled, order } = await searchParams
   const orderNumber = typeof order === 'string' ? order : undefined
   const receipt = orderNumber ? await findReceipt(orderNumber) : null
-  return <section className="section order"><Order checkout orderNumber={orderNumber} serverReceipt={receipt} stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
+  return <section className="section order checkout-page"><Order checkout orderNumber={orderNumber} serverReceipt={receipt} stripeEnabled={Boolean(stripeSandbox())} canceled={canceled === '1'} /></section>
 }

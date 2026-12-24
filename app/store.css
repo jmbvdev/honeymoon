@@ -180,7 +180,9 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .payment-methods input { margin: 0; accent-color: var(--wine) }
 .payment-panel .action { width: 100%; justify-content: space-between }
 .payment-stripe { margin-top: 16px; border-top: 1px solid var(--line); font-size: .875rem }
-@media (min-width: 720px) { .checkout-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) } }
+.checkout-page { max-width: 1240px }
+@media (min-width: 900px) { .checkout-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) } }
+@media (max-width: 899px) { .checkout-page { max-width: 760px } }
 .desktop-options { position: relative }
 .desktop-options .header-menu-panel { inset: calc(100% + 10px) 0 auto auto; width: 242px; padding: 16px }
 .desktop-options summary { border: 1px solid var(--line); border-radius: 2px }
@@ -227,3 +229,8 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 @keyframes payment-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .payment-spinner { animation: none } }
 .order-success-mark { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; color: #28523a; background: #e5eee4 }
+.order-confirmation { width: min(100%, 680px); margin: clamp(18px, 5vw, 56px) auto 0 }
+.order-confirmation-heading { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); margin-bottom: 24px }
+.order-confirmation-heading h1 { font-size: clamp(32px, 5vw, 56px) }
+.order-confirmation-heading .order-success-mark { flex: 0 0 48px; margin: 0 }
+.order-confirmation .order-receipt { max-width: none }
