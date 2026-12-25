@@ -98,8 +98,10 @@ export function CartProvider({ children, es, currency }: { children: React.React
                 return (
                   <li key={line.id + ':' + line.variant}>
                     <Image src={item.image} alt="" width={72} height={72} />
-                    <div><strong>{item.name}</strong><br />{variantLabel(line.variant, es)}<br />
-                      {es ? 'Cantidad' : 'Quantity'} {line.quantity}
+                    <div className="drawer-item">
+                      <strong>{item.name}</strong>
+                      <span>{variantLabel(line.variant, es)}</span>
+                      <span>{es ? 'Cantidad' : 'Quantity'} {line.quantity}</span>
                     </div>
                     <strong>{price(unitPrice(item.price, currency) * line.quantity)}</strong>
                   </li>
