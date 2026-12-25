@@ -1,6 +1,6 @@
 import Image from 'next/image'
-import { preferredCurrency } from './language'
-import { formatMoney, unitPrice } from './money'
+import { preferredCurrency } from '../_lib/language'
+import { formatMoney, unitPrice } from '../_lib/money'
 import Link from 'next/link'
 import { localize, type Product } from './catalog'
 

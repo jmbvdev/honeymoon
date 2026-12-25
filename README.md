@@ -20,6 +20,13 @@ On phones, the filters fold away so products appear sooner. On wider screens, th
 - The cart stores product IDs, variants and quantities in local storage. Language and currency preferences live in cookies, and the same cart works in English and Spanish.
 - The simulated checkout supports Visa, Apple Pay and PayPal. It includes a declined-payment path and creates a receipt in the browser after a successful test order. Orders can be searched by number or product, and available variants can be added back to the cart. Card fields are kept out of the stored receipt.
 
+## Project structure
+
+- Route folders in `app/` keep each page next to its route-specific components.
+- `app/_catalog/` holds product data, translations, sizing and the shared product grid.
+- `app/_components/`, `app/_lib/` and `app/_styles/` hold shared UI, language and currency logic, and site styles.
+- `tests/` covers the shopping flow and accessibility in Playwright.
+
 ## Run locally
 
 Use Node.js 22 or newer.

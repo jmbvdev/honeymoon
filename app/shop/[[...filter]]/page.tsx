@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { categories, localize, products } from '../../catalog'
-import { clothingGenders } from '../../clothing-genders'
-import { Grid } from '../../Grid'
-import { isSpanish } from '../../language'
+import { categories, localize, products } from '../../_catalog/catalog'
+import { clothingGenders } from '../../_catalog/clothing-genders'
+import { Grid } from '../../_catalog/Grid'
+import { isSpanish } from '../../_lib/language'
 import { CatalogControls } from '../CatalogControls'
 
 export async function generateMetadata() {

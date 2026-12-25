@@ -1,9 +1,9 @@
 import { ProductPhoto } from './ProductPhoto'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { formatMoney, unitPrice } from '../../money'
-import { isSpanish, preferredCurrency } from '../../language'
-import { categories, products, localize } from '../../catalog'
+import { formatMoney, unitPrice } from '../../_lib/money'
+import { isSpanish, preferredCurrency } from '../../_lib/language'
+import { categories, products, localize } from '../../_catalog/catalog'
 import { Options } from './Options'
 
 type Props = {

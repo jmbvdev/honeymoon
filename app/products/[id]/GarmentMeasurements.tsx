@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { clothingMeasurements } from '../../clothing-measurements'
-import { useDismissibleDetails } from '../../useDismissibleDetails'
+import { clothingMeasurements } from '../../_catalog/clothing-measurements'
+import { useDismissibleDetails } from '../../_components/useDismissibleDetails'
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 const measurements: Record<string, number[][]> = {

@@ -1,4 +1,4 @@
-import { isSpanish } from '../language'
+import { isSpanish } from '../_lib/language'
 import { OrderHistory } from './OrderHistory'
 
 export const metadata = { robots: { index: false, follow: false } }

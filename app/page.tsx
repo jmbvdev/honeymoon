@@ -1,10 +1,10 @@
-import { isSpanish } from './language'
+import { isSpanish } from './_lib/language'
 import flamingos from './images/flamingo-hero.webp'
 import Image from 'next/image'
 import Link from 'next/link'
-import { DemoInvitation } from './DemoInvitation'
-import { Grid } from './Grid'
-import { categories, products } from './catalog'
+import { DemoInvitation } from './_components/DemoInvitation'
+import { Grid } from './_catalog/Grid'
+import { categories, products } from './_catalog/catalog'
 
 export default async function Home() {
   const es = await isSpanish()

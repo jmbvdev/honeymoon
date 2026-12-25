@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { CatalogFilter } from './CatalogFilter'
-import { clothingGenders } from '../clothing-genders'
+import { clothingGenders } from '../_catalog/clothing-genders'
 
 export function CatalogControls({ path, search, sort, sizes, genders, showSize, es, resultCount }: {
   path: string

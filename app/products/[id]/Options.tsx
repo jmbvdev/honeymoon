@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { useCart } from '../../CartProvider'
+import { useCart } from '../../cart/CartProvider'
 import { GarmentMeasurements } from './GarmentMeasurements'
-import { variantLabel, type Product } from '../../catalog'
+import { variantLabel, type Product } from '../../_catalog/catalog'
 
 export function Options({ item }: { item: Product }) {
   const { ready, dispatch, es, showCart } = useCart()

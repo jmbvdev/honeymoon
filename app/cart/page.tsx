@@ -1,6 +1,6 @@
-import { Order } from '../cart/Order'
+import { Order } from './Order'
 
-import { isSpanish } from '../language'
+import { isSpanish } from '../_lib/language'
 
 export async function generateMetadata() {
   return { title: await isSpanish() ? 'Carrito' : 'Cart' }
