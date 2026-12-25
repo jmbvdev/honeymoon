@@ -102,7 +102,35 @@ header nav a:hover, .filters a:hover, .filters a[aria-current], .category-strip 
 .catalog-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; padding: 16px 0; border-block: 1px solid var(--line) }
 .catalog-fields[data-clothing=true] { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) }
 .catalog-controls label { display: grid; align-content: end; gap: 5px; min-width: 0; font-size: .9rem }
-.catalog-controls :is(input, select) { min-width: 0; width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px; font: inherit }
+.catalog-controls input[type=search] { min-width: 0; width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px; font: inherit }
+.catalog-filter { position: relative; min-width: 0; font-size: .9rem }
+.catalog-filter-label { display: block; margin-bottom: 5px }
+.catalog-filter summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 48px; padding: 8px 12px; border: 1px solid var(--line);
+  background: var(--sand); color: var(--wine); cursor: pointer; list-style: none;
+}
+.catalog-filter summary::-webkit-details-marker { display: none }
+.catalog-filter summary > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.catalog-filter summary:hover, .catalog-filter details[open] summary { border-color: var(--wine) }
+.catalog-filter[data-active=true] summary { padding-inline-end: 48px; border-color: var(--wine); background: var(--rose); font-weight: 600 }
+.catalog-filter-chevron { width: 7px; height: 7px; flex: 0 0 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); margin-inline-end: 3px }
+.catalog-filter details[open] .catalog-filter-chevron, .filter-toggle[aria-expanded=true] .catalog-filter-chevron { transform: translateY(2px) rotate(225deg) }
+.catalog-filter-clear {
+  position: absolute; inset: auto 1px 1px auto; width: 44px; height: 46px; padding: 0;
+  border: 0; background: none; color: var(--wine); font-size: 1.3rem; line-height: 1;
+}
+.catalog-filter-clear:hover { background: var(--wine); color: var(--paper) }
+.catalog-filter-menu {
+  position: absolute; inset: calc(100% + 6px) 0 auto; z-index: 2;
+  min-width: 0; max-height: min(320px, 42dvh); overflow: auto; margin: 0; padding: 6px;
+  border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 22px #351e211c;
+}
+.catalog-filter-menu label { display: flex; align-items: center; padding: 8px; gap: 8px; min-height: 44px; cursor: pointer }
+.catalog-filter-menu label:hover { background: var(--sand) }
+.catalog-filter-menu label:has(input:checked) { background: var(--rose); color: var(--wine); font-weight: 600 }
+.catalog-filter-menu input { flex-shrink: 0; margin: 0; accent-color: var(--wine) }
+@media (scripting: none) { .catalog-filter-clear { display: none } }
 .catalog-results { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px }
 .result-count { margin: 0; font-size: .9rem }
 .catalog-results .plain-action { flex-shrink: 0; font-size: .875rem }
@@ -212,7 +240,7 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 @media (max-width: 760px) {
   .catalog-fields, .catalog-fields[data-clothing=true] { grid-template-columns: minmax(0, 1fr) auto; align-items: end }
   #catalog-options { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
-  #catalog-options label:first-child { grid-column: 1 / -1 }
+  #catalog-options > :first-child { grid-column: 1 / -1 }
   @media (scripting: enabled) {
     .filter-toggle { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; background: var(--paper); color: var(--wine); border: 1px solid var(--wine) }
     .filter-toggle[aria-expanded=true] { background: var(--rose) }
@@ -223,7 +251,8 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
   .shop-catalog { padding-top: 28px }
   .shop-catalog .catalog-tabs { margin-top: 16px; padding-bottom: 8px }
   .catalog-fields { gap: 10px 12px; padding-block: 12px }
-  .catalog-controls :is(input, select), .filter-toggle { min-height: 44px }
+  .catalog-controls input[type=search], .catalog-filter summary, .filter-toggle { min-height: 44px }
+  .catalog-filter-clear { height: 42px }
   .catalog-results { min-height: 52px }
 }
 .checkout-layout { display: grid; align-items: start; gap: clamp(24px, 4vw, 48px); margin-top: 32px }
@@ -383,7 +412,7 @@ body:has(.order-detail[open]) { overflow: hidden }
 .product-sizes button { margin: 0; min-width: 44px }
 .product-sizes p { margin: 8px 0 0 }
 .product-sizes button:disabled { opacity: 1 }
-.catalog-controls select, .garment-measurements select {
+.garment-measurements select {
   appearance: none;
   padding-inline: 12px 36px;
   color: var(--wine);
@@ -396,23 +425,18 @@ body:has(.order-detail[open]) { overflow: hidden }
   border-radius: 0;
   cursor: pointer;
 }
-.catalog-controls select:hover, .garment-measurements select:hover { border-color: var(--wine) }
-.catalog-controls select:has(option:not([value=""]):checked) {
-  background-color: var(--rose);
-  border-color: var(--wine);
-  font-weight: 600;
-}
+.garment-measurements select:hover { border-color: var(--wine) }
 .garment-measurements select { font: inherit; min-height: 44px }
 @supports (appearance: base-select) and selector(select::picker(select)) {
   @media (forced-colors: none) {
-    .catalog-controls select, .garment-measurements select {
+    .garment-measurements select {
       appearance: base-select;
       align-items: center;
       gap: 12px;
       padding-inline: 12px;
       background-image: none;
     }
-    :is(.catalog-controls, .garment-measurements) select::picker(select) {
+    .garment-measurements select::picker(select) {
       appearance: base-select;
       margin-block: 6px;
       padding: 6px;
@@ -421,24 +445,24 @@ body:has(.order-detail[open]) { overflow: hidden }
       color: var(--ink);
       box-shadow: 0 8px 22px #351e211c;
     }
-    :is(.catalog-controls, .garment-measurements) option {
+    .garment-measurements option {
       min-height: 44px;
       padding: 8px 10px;
     }
-    :is(.catalog-controls, .garment-measurements) option:checked {
+    .garment-measurements option:checked {
       background: var(--rose);
       color: var(--wine);
       font-weight: 600;
     }
-    :is(.catalog-controls, .garment-measurements) option:is(:hover, :focus-visible) {
+    .garment-measurements option:is(:hover, :focus-visible) {
       background: var(--sand);
       color: var(--wine);
     }
-    :is(.catalog-controls, .garment-measurements) option::checkmark { order: 1; margin-inline-start: auto }
+    .garment-measurements option::checkmark { order: 1; margin-inline-start: auto }
   }
 }
 @media (forced-colors: active) {
-  .catalog-controls select, .garment-measurements select {
+  .garment-measurements select {
     appearance: auto;
     background-image: none;
     padding-inline-end: 8px;
