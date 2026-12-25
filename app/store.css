@@ -82,10 +82,13 @@ header nav a:hover, .filters a:hover, .filters a[aria-current], .category-strip 
 .grid a:hover img { filter: brightness(.94) }
 .category-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); padding: 1px; margin: 0 var(--edge) }
 .category-strip a { text-align: center; justify-content: center; background: var(--paper); color: var(--wine); font: 500 clamp(20px, 3vw, 36px)/1.2 var(--display); padding: 16px 8px }
-.catalog-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px 0; border-block: 1px solid var(--line) }
-.catalog-controls label { display: grid; gap: 4px; flex: 1 1 150px; font-size: .9rem }
+.catalog-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; padding: 16px 0; border-block: 1px solid var(--line) }
+.catalog-fields[data-clothing=true] { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) }
+.catalog-controls label { display: grid; align-content: end; gap: 5px; min-width: 0; font-size: .9rem }
 .catalog-controls :is(input, select) { min-width: 0; width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px; font: inherit }
-.result-count { margin-block: 20px }
+.catalog-results { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px }
+.result-count { margin: 0; font-size: .9rem }
+.catalog-results .plain-action { flex-shrink: 0; font-size: .875rem }
 @media (min-width: 760px) { .category-strip { grid-template-columns: repeat(4, 1fr) } }
 dialog.cart-drawer {
   position: fixed; inset: 0 0 0 auto; margin: 0; width: min(calc(100% - 24px), 450px);
@@ -160,10 +163,16 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .hero-repository:hover { color: var(--paper); background: var(--wine) }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .shop-catalog .catalog-tabs { gap: 4px; margin: 24px 0 0; padding-bottom: 12px }
-.shop-catalog .catalog-controls label { flex: 1 1 135px; max-width: 290px }
-.shop-catalog .catalog-controls label:first-child { flex-basis: 185px; max-width: 420px }
-@media (max-width: 560px) {
-  .shop-catalog .catalog-controls label:first-child { flex-basis: 100%; max-width: none }
+@media (max-width: 760px) {
+  .catalog-fields[data-clothing=true] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .catalog-fields[data-clothing=true] label:is(:first-child, :last-child) { grid-column: 1 / -1 }
+}
+@media (max-width: 480px) {
+  .shop-catalog { padding-top: 28px }
+  .shop-catalog .catalog-tabs { margin-top: 16px; padding-bottom: 8px }
+  .catalog-fields { gap: 10px 12px; padding-block: 12px }
+  .catalog-controls :is(input, select) { min-height: 44px }
+  .catalog-results { min-height: 52px }
 }
 .checkout-layout { display: grid; align-items: start; gap: clamp(24px, 4vw, 48px); margin-top: 32px }
 .checkout-layout h2 { font-size: clamp(25px, 3vw, 36px) }
@@ -293,3 +302,23 @@ body:has(.order-detail[open]) { overflow: hidden }
 .demo-page li::marker { color: var(--wine); font-weight: 600 }
 .demo-page li h2 { font-size: clamp(24px, 3vw, 36px) }
 .demo-page li p { max-width: 60ch; margin: 8px 0 0 }
+@media (min-width: 1025px) {
+  header .desktop-nav { margin-inline-start: -12px }
+}
+.product-sizes .size-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+.product-sizes button { margin: 0; min-width: 44px }
+.product-sizes p { margin: 8px 0 0 }
+.product-sizes button:disabled { opacity: 1 }
+@media (max-width: 360px) {
+  .product-sizes .size-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 260px }
+}
+.caption > span, .lines li > strong, .drawer-total > strong, .payment-panel .action > span:last-child, .receipt-total dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 1200px) {
+  .payment-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+  .payment-methods label { gap: 7px; padding-inline: 8px }
+  .payment-methods .payment-mark { flex-basis: 40px; width: 40px }
+  .payment-methods label > span:last-child { white-space: nowrap; font-size: .88rem }
+}

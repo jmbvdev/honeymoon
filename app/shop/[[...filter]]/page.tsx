@@ -47,8 +47,7 @@ export default async function Shop({ params, searchParams }: {
           <Link key={id} href={'/shop/' + id} aria-current={path === id ? 'page' : undefined}>{names[es ? 1 : 0]}</Link>
         ))}
       </nav>
-      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} />
-      <p className="result-count" role="status">{matching.length} {es ? (matching.length === 1 ? 'producto' : 'productos') : (matching.length === 1 ? 'product' : 'products')}</p>
+      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} resultCount={matching.length} />
       {matching.length ? <Grid es={es} items={matching} catalog /> : <p>{es ? 'Prueba otra búsqueda o quita algún filtro.' : 'Try a different search or clear a filter.'}</p>}
     </section>
   )

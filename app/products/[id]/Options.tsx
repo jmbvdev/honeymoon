@@ -11,13 +11,15 @@ export function Options({ item }: { item: Product }) {
   return (
     <div>
       {item.variants.length === 1 ? <p>{variantLabel(variant, es)}</p> : (
-        <fieldset>
+        <fieldset className="product-sizes">
           <legend>{es ? 'Talla' : 'Size'} {variant && ' · ' + variant}</legend>
-          {item.variants.map(size => (
-            <button type="button" key={size} disabled={size === item.unavailable}
-              aria-pressed={variant === size} onClick={() => select(size)}>{size}</button>
-          ))}
-          <p>{item.unavailable} {es ? 'agotada' : 'sold out'}</p>
+          <div className="size-options">
+            {item.variants.map(size => (
+              <button type="button" key={size} disabled={size === item.unavailable}
+                aria-pressed={variant === size} onClick={() => select(size)}>{size}</button>
+            ))}
+          </div>
+          {item.unavailable && <p>{item.unavailable} {es ? 'agotada' : 'sold out'}</p>}
         </fieldset>
       )}
       {item.category === 'clothing' && <GarmentMeasurements id={item.id} variant={variant} es={es} />}
