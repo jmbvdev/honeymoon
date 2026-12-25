@@ -1,7 +1,7 @@
 import { clothingProducts, clothingTranslations } from './clothing'
 import type { clothingGenders } from './clothing-genders'
 import jacket from './images/jacket.png'
-import vinyl from './images/vinyl.png'
+import vinyl from './images/vinyl.webp'
 import script from './images/script.png'
 import pool from './images/pool.png'
 import palms from './images/palms.png'
