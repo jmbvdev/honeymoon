@@ -35,7 +35,7 @@ export default async function About() {
           <Link href="/demo">{es ? 'Recorrido de la demo' : 'Demo walkthrough'}</Link>
         </div>
       </div>
-      <Image src={portrait} sizes="(min-width: 760px) 44vw, 92vw"
+      <Image src={portrait} style={{ aspectRatio: portrait.width + " / " + portrait.height }} sizes="(min-width: 760px) 44vw, 92vw"
         alt={es ? 'El creador de Honeymoon junto a un autobús rojo de Londres' : 'The creator of Honeymoon beside a red London bus'} />
     </article>
   )

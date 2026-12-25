@@ -14,8 +14,8 @@ export async function generateMetadata() {
   return {
     title: { default: 'Honeymoon', template: '%s · Honeymoon' },
     description: await isSpanish()
-      ? 'Tienda ficticia de coleccionismo inspirada en Lana Del Rey. Proyecto no oficial.'
-      : 'A fictional collector’s shop inspired by Lana Del Rey. An unofficial fan project.',
+      ? 'Tienda de merch de Lana Del Rey. Proyecto ficticio y no oficial.'
+      : 'Lana Del Rey merch shop. A fictional, unofficial fan project.',
   }
 }
 

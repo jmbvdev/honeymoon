@@ -8,10 +8,23 @@ async function openOptions(page: Page, es = false) {
   await expect(panel.getByRole('group', { name: es ? 'Moneda' : 'Currency' })).toBeVisible()
 }
 
+test('the Spanish demo invitation opens the walkthrough once per tab', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'honeymoon-language', value: 'es', url: baseURL! }])
+  await page.goto('/')
+  const invitation = page.getByRole('dialog', { name: '¿Quieres probar la demo?' })
+  await expect(invitation).toContainText('merch de Lana Del Rey')
+  await invitation.getByRole('link', { name: 'Empezar la demo' }).click()
+  await expect(page.getByRole('heading', { name: 'Recorrido de la demo' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Ver la colección' })).toBeVisible()
+  await expect(invitation).toBeHidden()
+})
+
 test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
   const link = (name: string) => page.getByRole('link', { name })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Browse on my own' }).press('Enter')
   await link('Shop the collection').press('Enter')
   await expect(page.locator('.grid a')).toHaveCount(35)
   await link('Honeymoon Tee').press('Enter')
@@ -97,6 +110,9 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
 
 test('navigate to the fan story and browse the clothing section', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('dialog', { name: 'Want to try the demo?' }).press('Escape')
+  await expect(page.getByRole('link', { name: 'Shop the collection' })).toBeFocused()
+  await page.reload()
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip to content')).toBeFocused()
   const menu = page.locator('summary[aria-label="Menu"]')
@@ -291,6 +307,10 @@ test('a checkout return without verified payment cannot confirm an order', async
 
 test('the hero links to its source and disclosures close on outside press', async ({ page }) => {
   await page.goto('/')
+  const invitation = page.getByRole('dialog', { name: 'Want to try the demo?' })
+  await expect(invitation).toBeVisible()
+  await page.mouse.click(4, 120)
+  await expect(invitation).toBeHidden()
   const credit = page.getByRole('link', { name: 'View repository on GitHub' })
   await expect(credit).toBeVisible()
   await expect(credit).toHaveAttribute('href', 'https://github.com/jmbvdev/honeymoon')

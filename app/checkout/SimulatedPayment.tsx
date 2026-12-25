@@ -131,7 +131,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
         <details className="payment-test-options">
           <summary>{es ? 'Opciones de prueba' : 'Test options'}</summary>
           <label>
-            <input type="checkbox" checked={declineNext} onChange={event => setDeclineNext(event.target.checked)} />
+            <input type="checkbox" id="decline-next-payment" checked={declineNext} onChange={event => setDeclineNext(event.target.checked)} />
             {es ? 'Rechazar el próximo pago' : 'Decline the next payment'}
           </label>
         </details>
