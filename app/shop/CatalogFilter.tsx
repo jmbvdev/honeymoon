@@ -1,6 +1,6 @@
 'use client'
 
-import { useDismissibleDetails } from '../useDismissibleDetails'
+import { useDismissibleDetails } from '../_components/useDismissibleDetails'
 
 export function CatalogFilter({ label, all, name, options, initial, selected, clearLabel, multiple = false, onChange, onClear }: {
   label: string

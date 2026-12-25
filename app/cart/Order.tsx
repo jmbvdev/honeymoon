@@ -4,14 +4,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { formatMoney, unitPrice } from '../money'
-import { localize, products, variantLabel } from '../catalog'
+import { formatMoney, unitPrice } from '../_lib/money'
+import { localize, products, variantLabel } from '../_catalog/catalog'
 import type { Receipt } from '../checkout/receipt'
 import { parseReceipt, readLocalReceipt, saveLocalReceipt, subscribeToReceipts } from '../checkout/local-receipts'
 import { ReceiptDetails } from '../checkout/ReceiptDetails'
 import { RepeatOrderButton } from '../checkout/RepeatOrderButton'
 import { SimulatedPayment } from '../checkout/SimulatedPayment'
-import { useCart } from '../CartProvider'
+import { useCart } from './CartProvider'
 
 const noLocalReceipt = () => null
 

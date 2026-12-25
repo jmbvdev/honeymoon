@@ -2,7 +2,7 @@ import { findReceipt } from './receipt-store'
 import { stripeSandbox } from './stripe'
 import { Order } from '../cart/Order'
 
-import { isSpanish } from '../language'
+import { isSpanish } from '../_lib/language'
 
 export async function generateMetadata() {
   return { title: await isSpanish() ? 'Finalizar compra' : 'Checkout' }

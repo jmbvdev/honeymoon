@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useCart } from '../../CartProvider'
+import { useCart } from '../../cart/CartProvider'
 
 export function ClearPaidCart({ sessionId }: { sessionId: string }) {
   const { dispatch, lines, ready } = useCart()

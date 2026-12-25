@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { isSpanish } from '../../language'
+import { isSpanish } from '../../_lib/language'
 import { stripeSandbox } from '../stripe'
 import { ClearPaidCart } from './ClearPaidCart'
 

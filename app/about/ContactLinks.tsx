@@ -1,4 +1,4 @@
-import { author } from '../author'
+import { author } from '../_lib/author'
 
 export function ContactLinks({ es }: { es: boolean }) {
   return (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useCart } from '../CartProvider'
+import { useCart } from '../cart/CartProvider'
 import { beginCheckout } from './actions'
 
 export function StripeButton() {

@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
-import hearts from './images/hearts.webp'
+import hearts from '../images/hearts.webp'
 
 const invitationKey = 'honeymoon-demo-invitation'
 

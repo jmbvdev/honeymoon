@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import portrait from '../images/portrait.jpg'
 import { ContactLinks } from './ContactLinks'
-import { isSpanish } from '../language'
+import { isSpanish } from '../_lib/language'
 
 export async function generateMetadata() {
   return { title: await isSpanish() ? 'Sobre mí' : 'About' }

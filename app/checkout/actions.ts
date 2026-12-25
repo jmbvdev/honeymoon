@@ -1,8 +1,8 @@
 'use server'
 
-import { localize, products, variantLabel } from '../catalog'
-import { isSpanish, preferredCurrency } from '../language'
-import { unitPrice } from '../money'
+import { localize, products, variantLabel } from '../_catalog/catalog'
+import { isSpanish, preferredCurrency } from '../_lib/language'
+import { unitPrice } from '../_lib/money'
 import { stripeSandbox } from './stripe'
 
 type Selection = { id: string; variant: string; quantity: number }

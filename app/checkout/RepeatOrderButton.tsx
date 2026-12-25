@@ -1,7 +1,7 @@
 'use client'
 
-import { useCart } from '../CartProvider'
-import { products } from '../catalog'
+import { useCart } from '../cart/CartProvider'
+import { products } from '../_catalog/catalog'
 import type { Receipt } from './receipt'
 
 export function RepeatOrderButton({ receipt, beforeAdd }: { receipt: Receipt; beforeAdd?: () => void }) {

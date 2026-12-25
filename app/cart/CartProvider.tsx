@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { formatMoney, unitPrice, type Currency } from './money'
-import { localize, products, variantLabel } from './catalog'
+import { formatMoney, unitPrice, type Currency } from '../_lib/money'
+import { localize, products, variantLabel } from '../_catalog/catalog'
 
 const storageKey = 'honeymoon.cart.v1'
 type Line = { id: string; variant: string; quantity: number }
