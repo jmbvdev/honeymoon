@@ -34,7 +34,9 @@ export default async function Detail({ params, searchParams }: Props) {
   if (query.from === 'all' || query.from === item.category) {
     for (const key of ['q', 'sort', 'gender', 'size']) {
       const value = query[key]
-      if (typeof value === 'string' && value) filters.set(key, value)
+      for (const entry of Array.isArray(value) ? value : [value]) {
+        if (entry) filters.append(key, entry)
+      }
     }
   }
 
