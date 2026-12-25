@@ -40,7 +40,7 @@ h1, h2 { font: 500 clamp(36px, 5vw, 84px)/1.12 var(--display); letter-spacing: -
 h2 { font-size: clamp(28px, 3.2vw, 52px) }
 .section { padding: clamp(36px, 4vw, 76px) var(--edge) 0 }
 @media (min-width: 1025px) {
-  #main > .section:first-child { padding-top: 24px }
+  #main > .section:first-child { padding-top: clamp(32px, 2.5vw, 40px) }
 }
 .action {
   display: inline-flex;

@@ -65,7 +65,6 @@ button:disabled { opacity: .65; cursor: default }
 .photos img, dialog img { display: block; width: 100%; height: auto }
 dialog { width: min(94vw, 78dvh, 750px); border: none; background: var(--paper); color: var(--wine); padding: 12px }
 dialog::backdrop { background: #210b13cc }
-dialog div { display: flex; align-items: center; gap: 8px; padding-top: 8px }
 dialog button { min-width: 44px; min-height: 44px; font-size: 1.4rem }
 dialog button:last-child { margin-left: auto; font-size: 1rem }
 body:has(.demo-invitation[open]) { overflow: hidden }
@@ -115,11 +114,23 @@ dialog.cart-drawer {
 @keyframes drawer-in { from { transform: translateX(100%) } }
 @media (prefers-reduced-motion: reduce) { .cart-drawer[open] { animation: none } }
 body:has(.cart-drawer[open]) { overflow: hidden }
-.cart-drawer .drawer-heading, .drawer-total { display: flex; justify-content: space-between; align-items: center }
+.cart-drawer .drawer-heading, .drawer-total { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.cart-drawer .drawer-heading h2 { font-size: clamp(30px, 6vw, 42px) }
 .cart-drawer button.plain-action { padding: 8px 12px }
-.drawer-lines { list-style: none; padding: 0; margin: 24px 0 }
-.drawer-lines li { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line) }
-.drawer-lines img { width: 72px }
+.drawer-lines { list-style: none; padding: 0; margin: 22px 0 0; border-block: 1px solid var(--line) }
+.drawer-lines li {
+  display: grid; grid-template-columns: clamp(48px, 16vw, 72px) minmax(0, 1fr) auto;
+  align-items: start; gap: 12px; padding-block: 18px;
+}
+.drawer-lines li + li { border-top: 1px solid var(--line) }
+.drawer-lines img { width: 100% }
+.drawer-lines li > strong { white-space: nowrap; font-variant-numeric: tabular-nums }
+.drawer-item { display: grid; gap: 4px; line-height: 1.4; overflow-wrap: anywhere }
+.drawer-item span { font-size: .88rem }
+.drawer-total { margin: 0; padding-block: 18px }
+@media (max-width: 420px) {
+  dialog.cart-drawer { padding: 18px 16px }
+}
 .cart-drawer .action { width: 100% }
 .garment-measurements { margin: 0 0 24px }
 .garment-measurements dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 }
@@ -338,7 +349,7 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 .order-history button.plain-action { justify-content: end; padding-inline: 8px; border: 0; background: transparent }
 .order-history button.plain-action:hover { background: var(--wine); color: var(--paper) }
 dialog.order-detail { width: min(94vw, 620px); max-height: 90dvh; padding: clamp(16px, 4vw, 30px); overscroll-behavior: contain }
-.order-detail .order-detail-heading { padding-top: 0; justify-content: space-between; align-items: center }
+.order-detail .order-detail-heading { display: flex; gap: 12px; justify-content: space-between; align-items: center }
 .order-detail h2 { font-size: clamp(28px, 5vw, 44px) }
 .order-detail .receipt-close { width: 44px; height: 44px; flex-shrink: 0; font-size: 1.65rem; line-height: 1 }
 .order-detail .receipt-close:hover { background: var(--sand) }
@@ -382,6 +393,7 @@ body:has(.order-detail[open]) { overflow: hidden }
   background-size: 5px 5px;
   background-repeat: no-repeat;
   border: 1px solid var(--line);
+  border-radius: 0;
   cursor: pointer;
 }
 .catalog-controls select:hover, .garment-measurements select:hover { border-color: var(--wine) }
@@ -391,6 +403,40 @@ body:has(.order-detail[open]) { overflow: hidden }
   font-weight: 600;
 }
 .garment-measurements select { font: inherit; min-height: 44px }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (forced-colors: none) {
+    .catalog-controls select, .garment-measurements select {
+      appearance: base-select;
+      align-items: center;
+      gap: 12px;
+      padding-inline: 12px;
+      background-image: none;
+    }
+    :is(.catalog-controls, .garment-measurements) select::picker(select) {
+      appearance: base-select;
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 8px 22px #351e211c;
+    }
+    :is(.catalog-controls, .garment-measurements) option {
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    :is(.catalog-controls, .garment-measurements) option:checked {
+      background: var(--rose);
+      color: var(--wine);
+      font-weight: 600;
+    }
+    :is(.catalog-controls, .garment-measurements) option:is(:hover, :focus-visible) {
+      background: var(--sand);
+      color: var(--wine);
+    }
+    :is(.catalog-controls, .garment-measurements) option::checkmark { order: 1; margin-inline-start: auto }
+  }
+}
 @media (forced-colors: active) {
   .catalog-controls select, .garment-measurements select {
     appearance: auto;
@@ -403,10 +449,9 @@ body:has(.order-detail[open]) { overflow: hidden }
   .story h1 { margin-top: 0 }
   .product-detail { grid-template-rows: auto 1fr; column-gap: clamp(32px, 4vw, 64px) }
   .product-heading h1 { margin-block: 12px }
-  .shop-catalog .catalog-tabs { margin-top: 12px }
-  .catalog-fields { padding-block: 10px }
-  .checkout-layout { margin-top: 20px }
-  .order-confirmation { margin-top: 0 }
+  .shop-catalog .catalog-tabs { margin-top: 16px }
+  .checkout-layout { margin-top: 24px }
+  .order-confirmation { margin-top: 8px }
   .product-sizes button { min-width: 52px; border-color: var(--line); background: var(--paper); color: var(--wine) }
   .product-sizes button[aria-pressed=true] { border-color: var(--wine); background: var(--rose); color: var(--wine); box-shadow: inset 0 -3px var(--wine); font-weight: 600 }
   .product-sizes button:disabled { color: #806f69; background: var(--sand) }
