@@ -22,7 +22,7 @@ export function ProductPhoto({ src, alt, es }: { src: StaticImageData; alt: stri
   return (
     <div className="product-photo">
       <button type="button" aria-label={label} aria-haspopup="dialog" onClick={() => viewer.current?.showModal()}>
-        <Image src={src} alt={alt} sizes="(min-width: 760px) 46vw, 92vw" />
+        <Image src={src} alt={alt} sizes="(min-width: 760px) 46vw, 92vw" loading="eager" fetchPriority="high" />
         <span aria-hidden>{label} +</span>
       </button>
       <dialog ref={viewer} className="product-viewer" aria-label={alt} onClose={() => {

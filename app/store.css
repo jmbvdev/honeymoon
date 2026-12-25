@@ -80,8 +80,8 @@ header nav a:hover, .filters a:hover, .filters a[aria-current], .category-strip 
   background: var(--wine); color: var(--paper);
 }
 .grid a:hover img { filter: brightness(.94) }
-.category-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); padding: 1px; margin: 0 var(--edge) }
-.category-strip a { text-align: center; justify-content: center; background: var(--paper); color: var(--wine); font: 500 clamp(20px, 3vw, 36px)/1.2 var(--display); padding: 16px 8px }
+.category-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); padding: 1px; margin: clamp(24px, 4vw, 56px) var(--edge) 0 }
+.category-strip a { text-align: center; justify-content: center; background: var(--rose); color: var(--wine); font: 500 clamp(20px, 3vw, 36px)/1.2 var(--display); padding: 16px 8px }
 .catalog-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; padding: 16px 0; border-block: 1px solid var(--line) }
 .catalog-fields[data-clothing=true] { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) }
 .catalog-controls label { display: grid; align-content: end; gap: 5px; min-width: 0; font-size: .9rem }
@@ -89,7 +89,6 @@ header nav a:hover, .filters a:hover, .filters a[aria-current], .category-strip 
 .catalog-results { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px }
 .result-count { margin: 0; font-size: .9rem }
 .catalog-results .plain-action { flex-shrink: 0; font-size: .875rem }
-@media (min-width: 760px) { .category-strip { grid-template-columns: repeat(4, 1fr) } }
 dialog.cart-drawer {
   position: fixed; inset: 0 0 0 auto; margin: 0; width: min(calc(100% - 24px), 450px);
   height: 100dvh; max-height: 100dvh; max-width: 100%; padding: 24px;
@@ -115,7 +114,6 @@ body:has(.cart-drawer[open]) { overflow: hidden }
 .selected-size { background: var(--sand) }
 .tools button.bag { min-width: 44px; padding-inline: 8px; border: 0 }
 .author-credit { display: block; margin-top: 8px; font-size: .82rem }
-.category-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 @media (max-width: 420px) { .category-strip a { font-size: clamp(16px, 4.4vw, 20px); padding-inline: 3px } }
 .hero img { object-position: 76% center }
 .product-photo { align-self: start }
@@ -144,7 +142,6 @@ header { position: relative; z-index: 1 }
   .mobile-menu nav { display: grid; gap: 0; margin-bottom: 12px }
   .mobile-menu h2 { font-size: 1.25rem }
 }
-.category-strip { margin-top: clamp(24px, 4vw, 56px) }
 .cart-drawer > .plain-action { display: flex; justify-content: center; margin-top: 12px; border: 1px solid var(--line) }
 .header-menu .header-menu-panel { padding: 18px; width: min(320px, calc(100vw - 32px)); min-width: 0 }
 .header-menu summary { grid-auto-flow: column; gap: 8px; padding-inline: 12px }
@@ -163,6 +160,11 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
 .hero-repository:hover { color: var(--paper); background: var(--wine) }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .shop-catalog .catalog-tabs { gap: 4px; margin: 24px 0 0; padding-bottom: 12px }
+.catalog-tabs a { border-bottom: 2px solid transparent }
+.catalog-tabs a[aria-current] { border-bottom-color: var(--wine); font-weight: 600 }
+.catalog-tabs a[aria-current]:not(:hover) { color: var(--wine); background: var(--rose) }
+.catalog-empty { padding-block: 20px; border-top: 1px solid var(--line) }
+.catalog-empty p { margin: 8px 0 0 }
 @media (max-width: 760px) {
   .catalog-fields[data-clothing=true] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .catalog-fields[data-clothing=true] label:is(:first-child, :last-child) { grid-column: 1 / -1 }
@@ -185,12 +187,19 @@ dialog.product-viewer { width: fit-content; max-width: calc(100vw - 24px); paddi
   display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px;
   color: var(--ink); background: var(--paper); border: 1px solid var(--line); cursor: pointer;
 }
-.payment-methods label:has(input:checked) { border-color: var(--wine); color: var(--wine); font-weight: 600 }
+.payment-methods label:has(input:checked) { background: var(--rose); border-color: var(--wine); color: var(--wine); font-weight: 600 }
 .payment-methods input { margin: 0; accent-color: var(--wine) }
 .payment-panel .action { width: 100%; justify-content: space-between }
 .payment-stripe { margin-top: 16px; border-top: 1px solid var(--line); font-size: .875rem }
 .checkout-page { max-width: 1240px }
 @media (min-width: 900px) { .checkout-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) } }
+@media (max-width: 899px) {
+  .checkout-layout .lines { margin-block: 12px }
+  .checkout-layout .lines li { padding-block: 12px }
+  .checkout-layout .order-summary .row { margin-bottom: 10px }
+  .checkout-layout .order-summary .row:last-child { margin-bottom: 0 }
+  .payment-methods label { min-height: 44px; padding-block: 5px }
+}
 @media (max-width: 899px) { .checkout-page { max-width: 760px } }
 .desktop-options { position: relative }
 .desktop-options .header-menu-panel { inset: calc(100% + 10px) 0 auto auto; width: 242px; padding: 16px }
@@ -228,6 +237,7 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 .demo-card-field { display: grid; align-content: start; gap: 5px; font-size: .85rem }
 .demo-card-field input { border: 1px solid var(--line); border-radius: 0; background: var(--paper); width: 100%; min-width: 0; min-height: 44px; padding: 8px; font: inherit; font-size: 1rem; color: var(--ink) }
 .demo-card-field input[aria-invalid=true] { border-color: var(--wine) }
+.demo-card-field input::placeholder { color: #6b6259; opacity: 1 }
 .card-error { color: var(--wine) }
 .payment-approval .payment-spinner {
   display: inline-block; flex: 0 0 1em; width: 1em; height: 1em;
@@ -242,6 +252,19 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
 .order-confirmation-heading { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); margin-bottom: 24px }
 .order-confirmation-heading h1 { font-size: clamp(32px, 5vw, 56px) }
 .order-confirmation-heading .order-success-mark { flex: 0 0 48px; margin: 0 }
+.order-confirmation-intro { margin: 0 0 26px }
+.order-confirmation-heading:has(+ .order-confirmation-intro) { margin-bottom: 12px }
+@media (prefers-reduced-motion: no-preference) {
+  .order-success-mark[data-fresh=true] { animation: stamp-order 240ms cubic-bezier(.2, .8, .2, 1) }
+  .order-success-mark[data-fresh=true] path { animation: draw-check 220ms 75ms ease-out both }
+}
+@keyframes stamp-order {
+  from { transform: scale(1.15); opacity: .35 }
+}
+@keyframes draw-check {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1 }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0 }
+}
 .order-confirmation .order-receipt { max-width: none }
 .account-page { max-width: 1000px; margin: auto }
 .account-empty { margin-top: 24px; padding: 24px 0; border-top: 1px solid var(--line) }
@@ -262,12 +285,12 @@ dialog.payment-approval { width: min(390px, calc(100vw - 32px)); padding: 24px; 
   .mobile-menu .header-menu-panel { max-height: calc(100dvh - 90px); overflow-y: auto }
 }
 @media (min-width: 1025px) {
-  .tools button.bag[data-floating=true] {
+  body:not(:has(.checkout-layout)) .tools button.bag[data-floating=true] {
     position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
     min-height: 52px; padding: 10px 16px; gap: 8px; background: var(--wine); color: var(--paper);
     box-shadow: 0 4px 18px #351e2140;
   }
-  .tools button.bag[data-floating=true]:hover { background: #49101d }
+  body:not(:has(.checkout-layout)) .tools button.bag[data-floating=true]:hover { background: #49101d }
 }
 .story-contact { display: flex; flex-wrap: wrap; gap: 8px 18px; border-block-start: 1px solid var(--line); padding-block: 8px; margin-bottom: 12px }
 .story-contact a { display: inline-flex; align-items: center; gap: 7px; color: var(--wine); min-height: 44px; text-decoration: none }
@@ -316,7 +339,7 @@ body:has(.order-detail[open]) { overflow: hidden }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-@media (min-width: 1200px) {
+@media (560px <= width < 900px), (min-width: 1200px) {
   .payment-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
   .payment-methods label { gap: 7px; padding-inline: 8px }
   .payment-methods .payment-mark { flex-basis: 40px; width: 40px }

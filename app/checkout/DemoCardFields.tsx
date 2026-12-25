@@ -61,8 +61,8 @@ export function DemoCardFields({ es, card, errors, onChange, onFill }: {
     <fieldset className="demo-card" aria-describedby="card-demo-note">
       <legend>{es ? 'Datos de la tarjeta' : 'Card details'}</legend>
       <small id="card-demo-note">{es
-        ? 'Solo para la demo. Usa datos de ejemplo. No se envían ni se guardan.'
-        : 'Demo only. Use sample details. They are never sent or saved.'}</small>
+        ? 'Usa datos de ejemplo. No se envían ni se guardan.'
+        : 'Use sample details. They are never sent or saved.'}</small>
       <button className="card-sample" type="button" onClick={onFill}>{es ? 'Usar datos de ejemplo' : 'Use sample details'}</button>
       <div className="demo-card-grid">
         {fields.map(({ key, label, placeholder }) => (

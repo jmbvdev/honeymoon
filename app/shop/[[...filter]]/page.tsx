@@ -48,7 +48,12 @@ export default async function Shop({ params, searchParams }: {
         ))}
       </nav>
       <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} resultCount={matching.length} />
-      {matching.length ? <Grid es={es} items={matching} catalog /> : <p>{es ? 'Prueba otra búsqueda o quita algún filtro.' : 'Try a different search or clear a filter.'}</p>}
+      {matching.length ? <Grid es={es} items={matching} catalog /> : (
+        <div className="catalog-empty">
+          <h2>{es ? 'No encontramos productos' : 'No matching products'}</h2>
+          <p>{es ? 'Prueba otro nombre o quita algún filtro.' : 'Try another product name or clear the filters.'}</p>
+        </div>
+      )}
     </section>
   )
 }

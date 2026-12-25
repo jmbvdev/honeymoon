@@ -132,7 +132,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
         </details>
         <button className="action" type="submit">{es ? 'Revisar pago' : 'Review payment'} <span>{total}</span></button>
       </form>
-      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title"
+      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title" aria-describedby="approval-demo-note"
         onCancel={event => { if (pendingPayment.current !== null) event.preventDefault() }}
         onClick={event => {
         if (pendingPayment.current !== null || event.target !== event.currentTarget) return
@@ -142,6 +142,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
       }}>
         <PaymentMark method={method} />
         <h2 id="approval-title">{authorization[method]}</h2>
+        <p id="approval-demo-note">{es ? 'Pedido de prueba. No se realizará ningún cobro.' : 'Sample order. You won’t be charged.'}</p>
         <dl>
           <div><dt>{es ? 'Comercio' : 'Merchant'}</dt><dd>Honeymoon</dd></div>
           <div><dt>Total</dt><dd>{total}</dd></div>
