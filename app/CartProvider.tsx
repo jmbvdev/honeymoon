@@ -87,7 +87,7 @@ export function CartProvider({ children, es, currency }: { children: React.React
           }
         }}>
         <div className="drawer-heading">
-          <h2 id="drawer-title">{es ? 'Tu bolsa' : 'Your bag'}</h2>
+          <h2 id="drawer-title">{es ? 'Tu carrito' : 'Your cart'}</h2>
           <button type="button" className="plain-action" onClick={() => drawer.current?.close()}>{es ? 'Cerrar' : 'Close'}</button>
         </div>
         {lines.length ? (
@@ -108,11 +108,11 @@ export function CartProvider({ children, es, currency }: { children: React.React
             </ul>
             <p className="drawer-total"><span>Subtotal ({currency})</span>
               <strong>{price(lines.reduce((sum, line) => sum + line.quantity * unitPrice(products.find(p => p.id === line.id)!.price, currency), 0))}</strong></p>
-            <Link href="/cart" className="action" onClick={() => drawer.current?.close()}>
-              {es ? 'Ver carrito' : 'View cart'}
-            </Link>
-            <Link href="/checkout" className="plain-action" onClick={() => drawer.current?.close()}>
+            <Link href="/checkout" className="action" onClick={() => drawer.current?.close()}>
               {es ? 'Finalizar compra' : 'Checkout'}
+            </Link>
+            <Link href="/cart" className="plain-action" onClick={() => drawer.current?.close()}>
+              {es ? 'Ver carrito' : 'View cart'}
             </Link>
           </>
         ) : <p>{es ? 'Tu carrito está vacío.' : 'Your cart is empty.'}</p>}

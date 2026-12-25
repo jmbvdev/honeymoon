@@ -8,10 +8,23 @@ async function openOptions(page: Page, es = false) {
   await expect(panel.getByRole('group', { name: es ? 'Moneda' : 'Currency' })).toBeVisible()
 }
 
+test('the Spanish demo invitation opens the walkthrough once per tab', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'honeymoon-language', value: 'es', url: baseURL! }])
+  await page.goto('/')
+  const invitation = page.getByRole('dialog', { name: '¿Quieres probar la demo?' })
+  await expect(invitation).toContainText('merch de Lana Del Rey')
+  await invitation.getByRole('link', { name: 'Empezar la demo' }).click()
+  await expect(page.getByRole('heading', { name: 'Recorrido de la demo' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Ver la colección' })).toBeVisible()
+  await expect(invitation).toBeHidden()
+})
+
 test('browse, select a size and place a demo order by keyboard', async ({ page }) => {
   const link = (name: string) => page.getByRole('link', { name })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Browse on my own' }).press('Enter')
   await link('Shop the collection').press('Enter')
   await expect(page.locator('.grid a')).toHaveCount(35)
   await link('Honeymoon Tee').press('Enter')
@@ -88,7 +101,7 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
   await viewReceipt.click()
   await receiptDialog.getByRole('button', { name: 'Add to cart again' }).click()
   await expect(receiptDialog).toBeHidden()
-  const bag = reopened.getByRole('dialog', { name: 'Your bag' })
+  const bag = reopened.getByRole('dialog', { name: 'Your cart' })
   await expect(bag).toContainText('Honeymoon Tee')
   await expect(bag).toContainText('Heart Sunglasses')
   await expect(bag).toContainText('Quantity 2')
@@ -97,6 +110,9 @@ test('browse, select a size and place a demo order by keyboard', async ({ page }
 
 test('navigate to the fan story and browse the clothing section', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('dialog', { name: 'Want to try the demo?' }).press('Escape')
+  await expect(page.getByRole('link', { name: 'Shop the collection' })).toBeFocused()
+  await page.reload()
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip to content')).toBeFocused()
   const menu = page.locator('summary[aria-label="Menu"]')
@@ -196,13 +212,29 @@ test('filters available sizes and shares results through the URL', async ({ page
     await expect(accessories).toHaveCSS('text-decoration-line', 'none')
     await expect(accessories).toHaveCSS('background-color', 'rgb(114, 23, 42)')
   }
+  const toggle = page.getByRole('button', { name: /Filters/ })
+  if (info.project.name === 'mobile') {
+    await expect(page.getByLabel('Available size')).toBeHidden()
+    await toggle.click()
+  }
   await page.getByLabel('Search').fill('honeymoon')
   await page.getByLabel('Available size').selectOption('XL')
   await page.getByLabel('Sort').selectOption('high')
   await expect(page).toHaveURL(/size=XL/)
   await expect(page.locator('.grid a')).toHaveCount(2)
   await expect(page.locator('.grid a').first()).toContainText('Racing Jacket')
+  const filtered = page.url()
+  await page.locator('.grid a').first().click()
+  await expect(page.getByText('Choose a size to add to cart')).toBeVisible()
   await page.reload()
+  await page.getByRole('link', { name: '← Clothing' }).click()
+  await expect(page).toHaveURL(filtered)
+  await expect(page.getByLabel('Search')).toHaveValue('honeymoon')
+  await page.reload()
+  if (info.project.name === 'mobile') {
+    await expect(toggle).toHaveText(/Filters \(2\)/)
+    await toggle.click()
+  }
   await expect(page.getByLabel('Available size')).toHaveValue('XL')
   await page.getByText('Clear filters').click()
   await expect(page).not.toHaveURL(/size=XL/)
@@ -227,7 +259,7 @@ test('measurements update by size and the drawer keeps shoppers on the product',
   await page.getByLabel('Unit').selectOption('in')
   await expect(page.getByText('20.5 in')).toBeVisible()
   await page.getByRole('button', { name: 'Add to cart' }).click()
-  const drawer = page.getByRole('dialog', { name: 'Your bag' })
+  const drawer = page.getByRole('dialog', { name: 'Your cart' })
   await expect(drawer.getByText('Honeymoon Tee')).toBeVisible()
   await expect(page).toHaveURL(/products\/drive$/)
   await page.keyboard.press('Escape')
@@ -239,7 +271,7 @@ test('header cart opens in place and the backdrop closes it', async ({ page }) =
   await page.goto('/products/hearts')
   const trigger = page.getByRole('button', { name: 'Cart (0)' })
   await trigger.click()
-  const drawer = page.getByRole('dialog', { name: 'Your bag' })
+  const drawer = page.getByRole('dialog', { name: 'Your cart' })
   await expect(drawer).toBeVisible()
   await page.mouse.click(10, 300)
   await expect(drawer).toBeHidden()
@@ -261,7 +293,7 @@ test('tablet menu and currency preferences update product and cart prices', asyn
   await page.reload()
   await expect(page.locator('main').getByText('€26', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add to cart' }).click()
-  await expect(page.getByRole('dialog', { name: 'Your bag' }).getByText('Subtotal (EUR)')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Your cart' }).getByText('Subtotal (EUR)')).toBeVisible()
   await page.getByRole('link', { name: 'Checkout' }).click()
   await expect(page.locator('main').getByText('Total (EUR)')).toBeVisible()
 })
@@ -275,6 +307,10 @@ test('a checkout return without verified payment cannot confirm an order', async
 
 test('the hero links to its source and disclosures close on outside press', async ({ page }) => {
   await page.goto('/')
+  const invitation = page.getByRole('dialog', { name: 'Want to try the demo?' })
+  await expect(invitation).toBeVisible()
+  await page.mouse.click(4, 120)
+  await expect(invitation).toBeHidden()
   const credit = page.getByRole('link', { name: 'View repository on GitHub' })
   await expect(credit).toBeVisible()
   await expect(credit).toHaveAttribute('href', 'https://github.com/jmbvdev/honeymoon')
@@ -294,7 +330,7 @@ test('checkout simulates each payment method without collecting real details', a
   for (const method of ['Visa', 'Apple Pay', 'PayPal']) {
     await page.goto('/products/hearts')
     await page.getByRole('button', { name: 'Add to cart' }).click()
-    await page.getByRole('dialog', { name: 'Your bag' }).getByRole('link', { name: 'Checkout' }).click()
+    await page.getByRole('dialog', { name: 'Your cart' }).getByRole('link', { name: 'Checkout' }).click()
     await page.getByRole('radio', { name: method, exact: true }).check()
     const review = page.getByRole('button', { name: /Review payment.*\$28\.60/ })
     if (method === 'Visa') {
@@ -355,14 +391,14 @@ test('the cart stays available while browsing the catalog', async ({ page }, inf
   }
   await expect(cart).toBeInViewport()
   await cart.click()
-  await expect(page.getByRole('dialog', { name: 'Your bag' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Your cart' })).toBeVisible()
   await expect(page).toHaveURL(/\/shop$/)
 })
 
 test('recovers from a rejected payment without losing the cart', async ({ page }) => {
   await page.goto('/products/hearts')
   await page.getByRole('button', { name: 'Add to cart' }).click()
-  await page.getByRole('dialog', { name: 'Your bag' }).getByRole('link', { name: 'Checkout' }).click()
+  await page.getByRole('dialog', { name: 'Your cart' }).getByRole('link', { name: 'Checkout' }).click()
   await page.getByRole('radio', { name: 'PayPal' }).check()
   await page.getByText('Test options', { exact: true }).click()
   await page.getByRole('checkbox', { name: 'Decline the next payment' }).check()

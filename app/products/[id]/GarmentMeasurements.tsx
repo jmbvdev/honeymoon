@@ -34,7 +34,7 @@ export function GarmentMeasurements({ id, variant, es }: { id: string; variant: 
       <details {...details}>
         <summary>{es ? 'Guía de tallas' : 'Size guide'}</summary>
         <p>{es ? 'Medidas de la prenda en plano. Compáralas con una que te quede bien.' : 'Measured with the garment laid flat. Compare with one you already wear.'}</p>
-        <label>{es ? 'Unidad' : 'Unit'} <select value={unit} onChange={event => setUnit(event.target.value === 'in' ? 'in' : 'cm')}>
+        <label>{es ? 'Unidad' : 'Unit'} <select name="measurement-unit" value={unit} onChange={event => setUnit(event.target.value === 'in' ? 'in' : 'cm')}>
           <option value="cm">cm</option><option value="in">{es ? 'pulgadas' : 'inches'}</option>
         </select></label>
         <table>

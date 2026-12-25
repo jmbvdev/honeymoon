@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T16:30:39.283Z",
+  "title": "Design System for Honeymoon",
+  "extensions": {
+    "colorMeta": {
+      "warm-ivory": {
+        "role": "neutral",
+        "displayName": "Warm ivory",
+        "canonical": "#fffaf0",
+        "tonalRamp": [
+          "#252423",
+          "#393836",
+          "#565451",
+          "#76746f",
+          "#9a9791",
+          "#bdbab2",
+          "#dedad1",
+          "#f9f4ea"
+        ]
+      },
+      "burgundy": {
+        "role": "primary",
+        "displayName": "Burgundy",
+        "canonical": "#72172a",
+        "tonalRamp": [
+          "#5e1323",
+          "#7a2436",
+          "#8d4353",
+          "#a26673",
+          "#ba8d96",
+          "#d1b3b9",
+          "#e6d6da",
+          "#f8f3f4"
+        ]
+      },
+      "deep-burgundy": {
+        "role": "primary",
+        "displayName": "Deep burgundy",
+        "canonical": "#49101d",
+        "tonalRamp": [
+          "#4f1724",
+          "#5f2d38",
+          "#754a54",
+          "#8f6c74",
+          "#ab9197",
+          "#c7b6ba",
+          "#e1d8da",
+          "#f6f3f4"
+        ]
+      },
+      "espresso": {
+        "role": "neutral",
+        "displayName": "Espresso",
+        "canonical": "#351e21",
+        "tonalRamp": [
+          "#361f22",
+          "#483336",
+          "#625052",
+          "#7f7173",
+          "#9f9596",
+          "#c0b8b9",
+          "#ddd9da",
+          "#f5f4f4"
+        ]
+      },
+      "paper-rule": {
+        "role": "neutral",
+        "displayName": "Paper rule",
+        "canonical": "#d7c6bb",
+        "tonalRamp": [
+          "#272322",
+          "#3c3734",
+          "#5a534e",
+          "#7c726c",
+          "#a2958d",
+          "#c7b7ad",
+          "#e4d8d1",
+          "#f7f3f1"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#f3ece1",
+        "tonalRamp": [
+          "#252422",
+          "#393835",
+          "#565450",
+          "#77746e",
+          "#9b9790",
+          "#bfb9b1",
+          "#e0d9cf",
+          "#f8f4ed"
+        ]
+      },
+      "lagoon-sky": {
+        "role": "secondary",
+        "displayName": "Lagoon sky",
+        "canonical": "#dceaf7",
+        "tonalRamp": [
+          "#222426",
+          "#35383c",
+          "#505559",
+          "#6e757c",
+          "#8f98a1",
+          "#b0bcc6",
+          "#cfdce8",
+          "#eef5fb"
+        ]
+      },
+      "faded-rose": {
+        "role": "secondary",
+        "displayName": "Faded rose",
+        "canonical": "#f8e7e5",
+        "tonalRamp": [
+          "#262323",
+          "#3b3737",
+          "#595352",
+          "#7b7271",
+          "#a09593",
+          "#c5b7b6",
+          "#e7d7d5",
+          "#fbf2f1"
+        ]
+      },
+      "receipt-green": {
+        "role": "tertiary",
+        "displayName": "Receipt green",
+        "canonical": "#28523a",
+        "tonalRamp": [
+          "#14291d",
+          "#1f402e",
+          "#375e48",
+          "#5c7c6a",
+          "#859d8f",
+          "#aebeb5",
+          "#d4dcd7",
+          "#f2f5f3"
+        ]
+      },
+      "receipt-wash": {
+        "role": "tertiary",
+        "displayName": "Receipt wash",
+        "canonical": "#e5eee4",
+        "tonalRamp": [
+          "#232423",
+          "#363936",
+          "#525551",
+          "#717570",
+          "#939992",
+          "#b5bcb4",
+          "#d4dcd3",
+          "#f0f5f0"
+        ]
+      },
+      "focus-blue": {
+        "role": "tertiary",
+        "displayName": "Focus blue",
+        "canonical": "#165dab",
+        "tonalRamp": [
+          "#09284a",
+          "#0f3e73",
+          "#175dab",
+          "#427cbb",
+          "#729dcc",
+          "#a1bedd",
+          "#cddced",
+          "#f0f5fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Bodoni Moda",
+        "purpose": "Wordmark, titles and categories"
+      },
+      "body": {
+        "displayName": "DM Sans",
+        "purpose": "Navigation, forms and product details"
+      }
+    },
+    "motion": [
+      {
+        "name": "stamp-order",
+        "value": "240ms cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Fresh order confirmation, only with motion allowed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "product-grid-three-columns",
+        "value": "900px"
+      },
+      {
+        "name": "payment-method-row",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "primary-action",
+      "description": "The next step in the shopping flow.",
+      "html": "<button class=\"ds-control\">Shop the collection</button>",
+      "css": ".ds-control {background:#72172a;color:#fffaf0;border:0;min-height:48px;padding:12px 24px;font:600 16px DM Sans,sans-serif} .ds-control:is(:hover,:active) {background:#49101d} .ds-control:focus-visible { outline: 3px solid #165dab; outline-offset: 3px }"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "description": "A supporting action beside the primary action.",
+      "html": "<button class=\"ds-control\">Clear filters</button>",
+      "css": ".ds-control {background:#fffaf0;color:#72172a;border:0;padding:8px 12px;min-height:44px;font:16px DM Sans,sans-serif} .ds-control:is(:hover,:active) {background:#72172a;color:#fffaf0} .ds-control:focus-visible { outline: 3px solid #165dab; outline-offset: 3px }"
+    },
+    {
+      "name": "Catalog search",
+      "kind": "input",
+      "description": "Keep the field label visible.",
+      "html": "<label class=\"ds-label\">Search<input type=\"search\" class=\"ds-control\"></label>",
+      "css": ".ds-label {display:grid;gap:5px;font:14px DM Sans,sans-serif;color:#351e21} .ds-control {background:#fffaf0;border:1px solid #d7c6bb;min-height:44px;padding:8px;font:inherit;color:inherit} .ds-control:focus-visible { outline: 3px solid #165dab; outline-offset: 3px }"
+    },
+    {
+      "name": "Current category",
+      "kind": "nav",
+      "description": "The underline identifies the selected category.",
+      "html": "<a href=\"#clothing\" class=\"ds-control\" aria-current=\"page\">Clothing</a>",
+      "css": ".ds-control {display:inline-flex;align-items:center;min-height:44px;background:#f8e7e5;color:#72172a;border-bottom:2px solid #72172a;padding:0 12px;text-decoration:none;font:600 16px DM Sans,sans-serif} .ds-control:focus-visible { outline: 3px solid #165dab; outline-offset: 3px }"
+    },
+    {
+      "name": "Order confirmation check",
+      "kind": "custom",
+      "description": "The green mark sits beside the receipt heading.",
+      "html": "<span class=\"ds-check\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg></span>",
+      "css": ".ds-check {display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#28523a;background:#e5eee4}"
+    }
+  ],
+  "narrative": {
+    "northStar": "An unofficial collector's shop",
+    "overview": "Juan Manuel Blanco built Honeymoon as a fictional Lana Del Rey-inspired merch shop for his frontend portfolio. The pink flamingos, soft daylight and warm studio photographs carry the reference through the storefront. The shopping flow is direct in Spanish and English.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [
+      "Use original product imagery with consistent lighting and a warm neutral background.",
+      "Check keyboard focus, both languages, narrow phone layouts and reduced motion.",
+      "Keep payment simulation disclosures near the payment interface and confirmation."
+    ],
+    "donts": []
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "1a30507a9c694cc1acf509a6973256f4fa4945021817e4d0365a8c024a0a23c2"
+  }
+}

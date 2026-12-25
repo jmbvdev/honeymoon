@@ -33,7 +33,7 @@ export function OrderHistory({ es }: { es: boolean }) {
         <>
           <label className="order-search">
             {es ? 'Buscar pedidos' : 'Search orders'}
-            <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+            <input name="order-search" type="search" value={query} onChange={event => setQuery(event.target.value)} />
           </label>
           <ul className="order-history">
             {matching.map(order => {

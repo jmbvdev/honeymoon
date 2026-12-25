@@ -36,6 +36,11 @@ export default async function Shop({ params, searchParams }: {
     && normalize(localize(product, es).name).includes(term)
   )
   if (sort) matching.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price)
+  const origin = new URLSearchParams({ from: path })
+  if (search) origin.set('q', search)
+  if (sort) origin.set('sort', sort)
+  if (gender) origin.set('gender', gender)
+  if (size) origin.set('size', size)
   const action = path === 'all' ? '/shop' : '/shop/' + path
 
   return (
@@ -47,9 +52,13 @@ export default async function Shop({ params, searchParams }: {
           <Link key={id} href={'/shop/' + id} aria-current={path === id ? 'page' : undefined}>{names[es ? 1 : 0]}</Link>
         ))}
       </nav>
-      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} />
-      <p className="result-count" role="status">{matching.length} {es ? (matching.length === 1 ? 'producto' : 'productos') : (matching.length === 1 ? 'product' : 'products')}</p>
-      {matching.length ? <Grid es={es} items={matching} catalog /> : <p>{es ? 'Prueba otra búsqueda o quita algún filtro.' : 'Try a different search or clear a filter.'}</p>}
+      <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} resultCount={matching.length} />
+      {matching.length ? <Grid es={es} items={matching} catalogQuery={'?' + origin} /> : (
+        <div className="catalog-empty">
+          <h2>{es ? 'No encontramos productos' : 'No matching products'}</h2>
+          <p>{es ? 'Prueba otro nombre o quita algún filtro.' : 'Try another product name or clear the filters.'}</p>
+        </div>
+      )}
     </section>
   )
 }

@@ -89,6 +89,11 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">{es ? 'Pago' : 'Payment'}</h2>
       <p>{es ? 'Modo de prueba. No se realizará ningún cobro.' : 'Test mode. You won’t be charged.'}</p>
+      {method === 'Visa' && (
+        <button className="card-sample" type="button" onClick={() => setCard(sampleCard())}>
+          {es ? 'Usar datos de ejemplo' : 'Use sample details'}
+        </button>
+      )}
       <form noValidate onSubmit={event => {
         event.preventDefault()
         if (method === 'Visa') {
@@ -121,18 +126,18 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
           <DemoCardFields es={es} card={card} errors={errors} onChange={(field, value) => {
             setCard(previous => ({ ...previous, [field]: value }))
             setEdited(previous => ({ ...previous, [field]: true }))
-          }} onFill={() => setCard(sampleCard())} />
+          }} />
         )}
         <details className="payment-test-options">
           <summary>{es ? 'Opciones de prueba' : 'Test options'}</summary>
           <label>
-            <input type="checkbox" checked={declineNext} onChange={event => setDeclineNext(event.target.checked)} />
+            <input type="checkbox" id="decline-next-payment" checked={declineNext} onChange={event => setDeclineNext(event.target.checked)} />
             {es ? 'Rechazar el próximo pago' : 'Decline the next payment'}
           </label>
         </details>
         <button className="action" type="submit">{es ? 'Revisar pago' : 'Review payment'} <span>{total}</span></button>
       </form>
-      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title"
+      <dialog ref={approval} className="payment-approval" aria-labelledby="approval-title" aria-describedby="approval-demo-note"
         onCancel={event => { if (pendingPayment.current !== null) event.preventDefault() }}
         onClick={event => {
         if (pendingPayment.current !== null || event.target !== event.currentTarget) return
@@ -142,6 +147,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
       }}>
         <PaymentMark method={method} />
         <h2 id="approval-title">{authorization[method]}</h2>
+        <p id="approval-demo-note">{es ? 'Pedido de prueba. No se realizará ningún cobro.' : 'Sample order. You won’t be charged.'}</p>
         <dl>
           <div><dt>{es ? 'Comercio' : 'Merchant'}</dt><dd>Honeymoon</dd></div>
           <div><dt>Total</dt><dd>{total}</dd></div>

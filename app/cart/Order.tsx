@@ -38,17 +38,21 @@ export function Order({ checkout = false, stripeEnabled = false, canceled = fals
   if (complete || !lines.length) return (
     <div role="status" className={complete ? 'order-confirmation' : undefined}>
       <div className="order-confirmation-heading">
-      {complete && (
-        <span className="order-success-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m5 12 4 4L19 6" />
-          </svg>
-        </span>
-      )}
-      <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
+        {complete && (
+          <span className="order-success-mark" data-fresh={currentReceipt?.number === complete.number} aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path pathLength="1" d="m5 12 4 4L19 6" />
+            </svg>
+          </span>
+        )}
+        <h1>{complete ? (es ? 'Pedido de prueba confirmado' : 'Sample order complete') : (es ? 'Tu carrito está vacío' : 'Your cart is empty')}</h1>
       </div>
-      {complete && <ReceiptDetails receipt={complete} es={es} />}
-      <p>{complete ? (es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.') : (es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.')}</p>
+      {complete ? (
+        <>
+          <p className="order-confirmation-intro">{es ? 'No se ha realizado ningún cobro ni se enviará ningún producto.' : 'No payment was taken and nothing will be shipped.'}</p>
+          <ReceiptDetails receipt={complete} es={es} />
+        </>
+      ) : <p>{es ? 'Explora la tienda y elige tus favoritos.' : 'Browse the shop to find a favourite.'}</p>}
       <div className="receipt-actions">
         {complete && <RepeatOrderButton receipt={complete} />}
         {complete && <Link className="plain-action" href="/orders">{es ? 'Tus pedidos' : 'Your orders'}</Link>}
