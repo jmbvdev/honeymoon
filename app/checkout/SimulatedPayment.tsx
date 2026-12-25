@@ -89,6 +89,11 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">{es ? 'Pago' : 'Payment'}</h2>
       <p>{es ? 'Modo de prueba. No se realizará ningún cobro.' : 'Test mode. You won’t be charged.'}</p>
+      {method === 'Visa' && (
+        <button className="card-sample" type="button" onClick={() => setCard(sampleCard())}>
+          {es ? 'Usar datos de ejemplo' : 'Use sample details'}
+        </button>
+      )}
       <form noValidate onSubmit={event => {
         event.preventDefault()
         if (method === 'Visa') {
@@ -121,7 +126,7 @@ export function SimulatedPayment({ es, total, stripeEnabled, onComplete }: {
           <DemoCardFields es={es} card={card} errors={errors} onChange={(field, value) => {
             setCard(previous => ({ ...previous, [field]: value }))
             setEdited(previous => ({ ...previous, [field]: true }))
-          }} onFill={() => setCard(sampleCard())} />
+          }} />
         )}
         <details className="payment-test-options">
           <summary>{es ? 'Opciones de prueba' : 'Test options'}</summary>

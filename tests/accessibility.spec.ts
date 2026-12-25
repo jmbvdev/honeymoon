@@ -12,7 +12,7 @@ test('catalog passes automated accessibility checks', async ({ page }) => {
 test('checkout and payment review pass automated accessibility checks', async ({ page }) => {
   await page.goto('/products/hearts')
   await page.getByRole('button', { name: 'Add to cart' }).click()
-  await page.getByRole('dialog', { name: 'Your bag' }).getByRole('link', { name: 'Checkout' }).click()
+  await page.getByRole('dialog', { name: 'Your cart' }).getByRole('link', { name: 'Checkout' }).click()
   await expect(page.getByLabel('Card number')).toBeVisible()
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([])
 

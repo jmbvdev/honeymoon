@@ -36,6 +36,11 @@ export default async function Shop({ params, searchParams }: {
     && normalize(localize(product, es).name).includes(term)
   )
   if (sort) matching.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price)
+  const origin = new URLSearchParams({ from: path })
+  if (search) origin.set('q', search)
+  if (sort) origin.set('sort', sort)
+  if (gender) origin.set('gender', gender)
+  if (size) origin.set('size', size)
   const action = path === 'all' ? '/shop' : '/shop/' + path
 
   return (
@@ -48,7 +53,7 @@ export default async function Shop({ params, searchParams }: {
         ))}
       </nav>
       <CatalogControls key={action} path={action} search={search} sort={sort} size={size} gender={gender} showSize={showSize} es={es} resultCount={matching.length} />
-      {matching.length ? <Grid es={es} items={matching} catalog /> : (
+      {matching.length ? <Grid es={es} items={matching} catalogQuery={'?' + origin} /> : (
         <div className="catalog-empty">
           <h2>{es ? 'No encontramos productos' : 'No matching products'}</h2>
           <p>{es ? 'Prueba otro nombre o quita algún filtro.' : 'Try another product name or clear the filters.'}</p>

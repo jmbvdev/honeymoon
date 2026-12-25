@@ -35,12 +35,11 @@ export function validateCard(card: DemoCard, es: boolean): CardErrors {
   return errors
 }
 
-export function DemoCardFields({ es, card, errors, onChange, onFill }: {
+export function DemoCardFields({ es, card, errors, onChange }: {
   es: boolean
   card: DemoCard
   errors: CardErrors
   onChange: (field: Field, value: string) => void
-  onFill: () => void
 }) {
   const fields: { key: Field; label: string; placeholder?: string }[] = [
     { key: 'holder', label: es ? 'Titular de la tarjeta' : 'Cardholder name' },
@@ -63,7 +62,6 @@ export function DemoCardFields({ es, card, errors, onChange, onFill }: {
       <small id="card-demo-note">{es
         ? 'Usa datos de ejemplo. No se envían ni se guardan.'
         : 'Use sample details. They are never sent or saved.'}</small>
-      <button className="card-sample" type="button" onClick={onFill}>{es ? 'Usar datos de ejemplo' : 'Use sample details'}</button>
       <div className="demo-card-grid">
         {fields.map(({ key, label, placeholder }) => (
           <div className={'demo-card-field card-' + key} key={key}>
